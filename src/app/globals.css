@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------
+   Güven Peyzaj — Tasarım Sistemi
+   Tüm token'lar docs/BRAND.md'deki marka platformundan türetilmiştir.
+   ------------------------------------------------------------------ */
+
+@theme {
+  /* Palet — bkz. BRAND.md §6.
+     Kural: parlak çim yeşili yok. Premium yeşil koyu, kırık ve doğaldır. */
+  --color-forest-950: #131C16;
+  --color-forest-900: #1f2e23; /* Ana — koyu bölümler, başlıklar, footer */
+  --color-forest-800: #2C4033;
+  --color-forest-700: #3D5544;
+
+  --color-sage-600: #556349;
+  --color-sage-500: #6b7c63; /* İkincil — ikon, çizgi, ikincil metin */
+  --color-sage-400: #8B9A83;
+  --color-sage-300: #AFBAA8;
+
+  --color-sand-300: #D9D2C4;
+  --color-sand-200: #e8e3d9; /* Bölüm zeminleri, kart arkası */
+  --color-sand-100: #F2EFE8;
+
+  --color-paper: #faf8f4; /* Sayfa zemini — saf beyaz asla kullanılmaz */
+  --color-ink: #16181a; /* Gövde metni */
+  --color-ink-soft: #4A4E50;
+
+  --color-brass-600: #8F7349;
+  --color-brass-500: #a98b5c; /* Aksan — cimrice kullanılır, %10'u aşmaz */
+  --color-brass-400: #C4A97D;
+
+  /* Tipografi — Playfair Display (başlık) + Inter (gövde).
+     Her ikisi de latin-ext ile yüklenir: ğ ü ş ı İ ö ç eksiksiz. */
+  --font-display: var(--font-playfair), Georgia, "Times New Roman", serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  /* Cömert bölüm ritmi — boşluk premium'un en ucuz malzemesidir */
+  --spacing-section: 7rem;
+  --spacing-section-lg: 10rem;
+
+  --ease-out-soft: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 1.0625rem; /* 17px — gövde okunabilirliği */
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4 {
+    font-family: var(--font-display);
+    font-weight: 400; /* Serif başlıklar ince ağırlıkta daha pahalı görünür */
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  p { text-wrap: pretty; }
+
+  ::selection {
+    background-color: var(--color-forest-900);
+    color: var(--color-paper);
+  }
+
+  /* Klavye kullanıcıları için görünür odak — erişilebilirlik şart */
+  :focus-visible {
+    outline: 2px solid var(--color-brass-500);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+}
+
+@layer components {
+  /* Bölüm üstü küçük etiket — "eyebrow" */
+  .eyebrow {
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--color-brass-500);
+  }
+
+  /* Hero ve koyu bölümlerde görselin üstüne uygulanan okunabilirlik katmanı */
+  .scrim {
+    background: linear-gradient(
+      to top,
+      rgb(19 28 22 / 0.88) 0%,
+      rgb(19 28 22 / 0.55) 45%,
+      rgb(19 28 22 / 0.25) 100%
+    );
+  }
+}
+
+/* Kaydırma ile beliren içerik. Hareket hassasiyeti olan kullanıcılar için
+   tamamen devre dışı bırakılır. */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 0.9s var(--ease-out-soft),
+    transform 0.9s var(--ease-out-soft);
+}
+
+.reveal[data-visible="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
