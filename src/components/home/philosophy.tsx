@@ -2,6 +2,7 @@ import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SceneImage } from "@/components/ui/scene-image";
 import { TextLink } from "@/components/ui/button";
+import { previews } from "@/content/media";
 
 /** Marka hikâyesi. BRAND.md §1 — isim bir hediyedir:
  *  güven iddia edilmez, kanıtlanır. Bu bölüm o iddiayı üstlenir. */
@@ -14,8 +15,9 @@ export function Philosophy() {
             <div className="aspect-[4/5] overflow-hidden md:aspect-[4/3] lg:aspect-[4/5]">
               <SceneImage
                 src="/images/malzeme-detay.jpg"
+                previewSrc={previews.malzeme.full}
+                scene="material"
                 alt="Andezit taş ile ısıl işlem görmüş ahşabın birleşim detayı, aralarında ince yosun bandı"
-                placeholderNote="Malzeme makrosu: andezit taş ve ısıl işlem görmüş ahşap birleşimi, yosun ve su damlaları. 4:5 veya 4:3."
               />
             </div>
           </Reveal>

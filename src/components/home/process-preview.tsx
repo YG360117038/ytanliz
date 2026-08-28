@@ -4,6 +4,7 @@ import { Section, SectionHeading } from "@/components/ui/section";
 import { TextLink } from "@/components/ui/button";
 import { SceneImage } from "@/components/ui/scene-image";
 import { processSteps } from "@/content/process";
+import { previews } from "@/content/media";
 
 /** BRAND.md §3 — "görünür metodoloji". Rakiplerin göstermediği bölüm budur. */
 export function ProcessPreview() {
@@ -29,8 +30,10 @@ export function ProcessPreview() {
               <div className="mt-14 hidden aspect-[3/2] overflow-hidden lg:block">
                 <SceneImage
                   src="/images/studyo-saha.jpg"
+                  previewSrc={previews.studyo.full}
+                  scene="studio"
+                  sceneUid="surec-studyo"
                   alt="Bahçede teknik çizim, ölçek cetveli ve taş ile ahşap malzeme numuneleri"
-                  placeholderNote="Stüdyo/saha karesi: teknik çizim rulosu, ölçek cetveli, andezit ve ahşap numuneleri. 3:2."
                 />
               </div>
             </div>

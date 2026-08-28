@@ -1,24 +1,31 @@
 import { ResolvedImage } from "@/components/ui/image-placeholder";
+import type { SceneVariant } from "@/components/ui/garden-scene";
 import { resolveAsset } from "@/lib/assets";
 
 /* SceneImage — SUNUCU BİLEŞENİ.
-   `public/` içinde fotoğraf varsa onu, yoksa marka yer tutucusunu gösterir.
-   Gerçek fotoğraflar geldiğinde tek yapılacak şey dosyayı doğru isimle
-   public/images/ içine bırakmaktır; kodda değişiklik gerekmez.
+   Yerel dosyayı build sırasında arar; bulamazsa önizleme adresine,
+   o da yüklenemezse illüstrasyona düşer.
 
    İstemci bileşenlerinde bunun yerine <ResolvedImage> kullanın ve
-   çözülmüş yolu sunucudan prop olarak geçirin. */
+   çözülmüş yolu sunucudan prop olarak geçirin — `node:fs` asla istemci
+   paketine girmemelidir. */
 export function SceneImage({
   src,
+  previewSrc,
+  scene,
+  sceneUid,
+  sceneDim,
   alt,
-  placeholderNote,
   className,
   imageClassName,
   priority,
 }: {
   src: string;
+  previewSrc?: string;
+  scene: SceneVariant;
+  sceneUid?: string;
+  sceneDim?: "none" | "soft" | "strong";
   alt: string;
-  placeholderNote?: string;
   className?: string;
   imageClassName?: string;
   priority?: boolean;
@@ -26,9 +33,11 @@ export function SceneImage({
   return (
     <ResolvedImage
       resolvedSrc={resolveAsset(src)}
-      src={src}
+      previewSrc={previewSrc}
+      scene={scene}
+      sceneUid={sceneUid}
+      sceneDim={sceneDim}
       alt={alt}
-      note={placeholderNote}
       className={className}
       imageClassName={imageClassName}
       priority={priority}

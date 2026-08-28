@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SceneImage } from "@/components/ui/scene-image";
 import { primaryCta, site } from "@/content/site";
+import { previews } from "@/content/media";
 
 export function Hero() {
   return (
@@ -9,8 +10,10 @@ export function Hero() {
       <div className="absolute inset-0">
         <SceneImage
           src="/images/hero-ana.jpg"
+          previewSrc={previews.hero.full}
+          scene="hero"
+          sceneDim="none"
           alt="Altın saatte, teraslanmış ve olgun ağaçlarla düzenlenmiş geniş villa bahçesi"
-          placeholderNote="Ana görsel: altın saatte çekilmiş, yüksek açılı geniş villa bahçesi karesi. 21:9, en az 2400 piksel genişlik."
           priority
         />
         <div className="scrim absolute inset-0" />

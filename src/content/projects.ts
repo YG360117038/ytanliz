@@ -1,3 +1,6 @@
+import type { SceneVariant } from "@/components/ui/garden-scene";
+import { previews } from "@/content/media";
+
 /* ------------------------------------------------------------------
    PROJELER — Vaka çalışması yapısı
 
@@ -33,6 +36,10 @@ export type Project = {
   plants: string[];
   image: string;
   imageAlt: string;
+  /** Görsel hiç yüklenemezse çizilecek illüstrasyon. */
+  scene: SceneVariant;
+  /** Geçici yapay zekâ önizlemesi — yerel dosya gelince devre dışı kalır. */
+  preview: { full: string; small: string };
   featured: boolean;
 };
 
@@ -72,6 +79,8 @@ export const projects: Project[] = [
       "Cercis siliquastrum",
     ],
     image: "/images/proje-yamac-villa.jpg",
+    scene: "terrace",
+    preview: previews.yamacVilla,
     imageAlt:
       "Kuru örgü taş istinat duvarlarıyla üç terasa bölünmüş, zeytin ve lavanta dikili eğimli villa bahçesi",
     featured: true,
@@ -111,6 +120,8 @@ export const projects: Project[] = [
       "Sedum türleri",
     ],
     image: "/images/proje-cati-terasi.jpg",
+    scene: "rooftop",
+    preview: previews.catiTerasi,
     imageAlt:
       "Ahşap deck, büyük saksılar ve süs otlarıyla düzenlenmiş, akşam aydınlatmalı çatı terası bahçesi",
     featured: true,
@@ -150,6 +161,8 @@ export const projects: Project[] = [
       "Agapanthus africanus",
     ],
     image: "/images/proje-havuz-cevresi.jpg",
+    scene: "pool",
+    preview: previews.havuz,
     imageAlt:
       "Koyu doğal taş kaplamalı havuz kenarı, serviler ve akşam aydınlatmasıyla villa bahçesi",
     featured: true,
@@ -189,6 +202,8 @@ export const projects: Project[] = [
       "Tilia tomentosa (mevcut, korundu)",
     ],
     image: "/images/proje-site-ortak-alan.jpg",
+    scene: "grove",
+    preview: previews.siteOrtakAlan,
     imageAlt:
       "Geniş taş yürüyüş yolu, olgun gölge ağaçları ve oturma alanlarıyla site ortak yeşil alanı",
     featured: false,
@@ -228,6 +243,8 @@ export const projects: Project[] = [
       "Yosun karışımı (yerinde tutundurma)",
     ],
     image: "/images/proje-ic-avlu.jpg",
+    scene: "courtyard",
+    preview: previews.icAvlu,
     imageAlt:
       "Koyu taş su öğesi, akçaağaç ve eğreltilerle düzenlenmiş kapalı iç avlu bahçesi",
     featured: true,

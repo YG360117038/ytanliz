@@ -2,6 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { SceneImage } from "@/components/ui/scene-image";
 import { primaryCta, site } from "@/content/site";
+import { previews } from "@/content/media";
 
 export function CtaBand() {
   return (
@@ -9,8 +10,9 @@ export function CtaBand() {
       <div className="absolute inset-0 opacity-45">
         <SceneImage
           src="/images/yasam-aksam.jpg"
+          previewSrc={previews.aksam.full}
+          scene="evening"
           alt="Akşam saatinde, ağaçların altında ışıklandırılmış uzun bahçe masası"
-          placeholderNote="Yaşam karesi: akşam bahçede uzun masa, ipe dizili ışıklar, sıcak ton. 16:9."
         />
       </div>
       <div className="absolute inset-0 bg-forest-950/70" />

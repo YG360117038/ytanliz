@@ -59,12 +59,33 @@ eklemeniz yeterlidir — sayfası, menü bağlantısı ve sitemap kaydı otomati
 
 ---
 
-## Fotoğraflar
+## Görseller — üç katmanlı sistem
 
-Site, `public/images/` klasörünü **otomatik olarak** tarar. Bir fotoğraf henüz
-yoksa o alanda marka renklerinde bir yer tutucu ve hangi karenin beklendiğini
-anlatan bir not gösterilir. Fotoğrafı doğru isimle klasöre bırakmak yeterlidir;
-kodda değişiklik gerekmez. Liste ve ölçüler için `public/images/README.md`.
+Site hiçbir koşulda boş görsel alanı göstermez. Her kare için sırayla şunlar denenir:
+
+1. **`public/images/` içindeki yerel dosya** — nihai hedef, en hızlısı.
+2. **Geçici önizleme** (`src/content/media.ts`) — yapay zekâ ile üretilmiş,
+   harici bir CDN'den gelen görseller. ⚠️ Kalıcı çözüm değildir.
+3. **Çizilmiş peyzaj sahnesi** (`src/components/ui/garden-scene.tsx`) —
+   marka paletinde, elle kurgulanmış SVG illüstrasyon.
+
+İllüstrasyon her zaman arka planda çizilir; fotoğraf onun üstüne biner ve
+yüklendiğinde yumuşakça belirir. Böylece görsel yüklenemezse ziyaretçi kırık
+ikon değil, tasarlanmış bir sahne görür ve sayfada kayma olmaz.
+
+Fotoğrafı doğru isimle `public/images/` içine bırakmak yeterlidir; kodda
+değişiklik gerekmez. Liste ve ölçüler için `public/images/README.md`.
+
+### Çizilmiş sahneler hakkında
+
+Dokuz sahne varyantı vardır (`hero`, `terrace`, `rooftop`, `pool`, `grove`,
+`courtyard`, `material`, `evening`, `studio`). İki tasarım kuralına göre kurulurlar:
+
+- **Az ama güçlü form.** Sahneler çoğunlukla ~400 piksellik kartlarda görünür;
+  ince detay o ölçekte kaybolur. Her sahne birkaç büyük siluet üzerine kurulur.
+- **Her varyanta ayrı günün saati.** Hepsi aynı koyulukta olursa ızgarada
+  ayırt edilemezler. Terasta altın saat, çatıda mavi saat, koruda sabah pusu,
+  avluda gölge — böylece her kart kendi değer aralığına sahip olur.
 
 ---
 

@@ -91,14 +91,25 @@
     color: var(--color-brass-500);
   }
 
-  /* Hero ve koyu bölümlerde görselin üstüne uygulanan okunabilirlik katmanı */
+  /* Hero okunabilirlik perdesi.
+     Sola ağırlıklıdır: metin solda koyu zemin üzerinde durur, manzara
+     sağda açık kalır. Alttan üste doğru düz karartma, sahneyi siyaha
+     boğduğu için tercih edilmez. */
   .scrim {
-    background: linear-gradient(
-      to top,
-      rgb(19 28 22 / 0.88) 0%,
-      rgb(19 28 22 / 0.55) 45%,
-      rgb(19 28 22 / 0.25) 100%
-    );
+    background:
+      linear-gradient(
+        to right,
+        rgb(15 23 18 / 0.9) 0%,
+        rgb(15 23 18 / 0.72) 34%,
+        rgb(15 23 18 / 0.3) 62%,
+        rgb(15 23 18 / 0.12) 100%
+      ),
+      linear-gradient(
+        to top,
+        rgb(15 23 18 / 0.55) 0%,
+        rgb(15 23 18 / 0.15) 40%,
+        rgb(15 23 18 / 0.35) 100%
+      );
   }
 }
 

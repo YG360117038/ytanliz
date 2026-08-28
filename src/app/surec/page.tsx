@@ -6,6 +6,7 @@ import { Reveal } from "@/components/ui/reveal";
 import { SceneImage } from "@/components/ui/scene-image";
 import { Section, SectionHeading } from "@/components/ui/section";
 import { processSteps } from "@/content/process";
+import { previews } from "@/content/media";
 import { breadcrumbJsonLd, JsonLd } from "@/lib/jsonld";
 
 export const metadata: Metadata = {
@@ -76,8 +77,9 @@ export default function ProcessPage() {
               <div className="aspect-[3/2] overflow-hidden">
                 <SceneImage
                   src="/images/studyo-saha.jpg"
+                  previewSrc={previews.studyo.full}
+                  scene="studio"
                   alt="Bahçede teknik çizim, ölçek cetveli ve malzeme numuneleri"
-                  placeholderNote="Stüdyo/saha karesi: teknik çizim, ölçek cetveli, taş ve ahşap numuneleri. 3:2."
                 />
               </div>
             </Reveal>

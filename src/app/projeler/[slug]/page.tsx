@@ -68,8 +68,10 @@ export default async function ProjectDetailPage({
         <div className="aspect-[4/3] w-full md:aspect-[21/9]">
           <SceneImage
             src={project.image}
+            previewSrc={project.preview.full}
+            scene={project.scene}
+            sceneUid={project.slug}
             alt={project.imageAlt}
-            placeholderNote={`${project.title} — ${project.imageAlt}`}
             priority
           />
         </div>

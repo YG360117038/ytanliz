@@ -43,6 +43,13 @@ bir hukuk danışmanına gerçek veri işleme süreçlerinize göre düzenletin.
 ### `src/content/form.ts`
 ⚠️ Bütçe aralıklarını kendi fiyat seviyenize göre güncelleyin.
 
+### `src/content/media.ts`
+⚠️ Bu dosyadaki adresler, yapay zekâ ile üretilmiş **geçici** görselleri harici
+bir CDN'den çeker. Gerçek proje fotoğraflarınızı `public/images/` içine
+koyduğunuzda bu adresler kendiliğinden devre dışı kalır. Yayına almadan önce
+ya fotoğraflarınızı yerleştirin ya da bu dosyadaki `previews` nesnesini boşaltın —
+harici bir CDN'e kalıcı bağımlılık bırakmayın.
+
 ---
 
 ## 2. İsteğe bağlı düzenlemeler
@@ -90,6 +97,7 @@ Ardından `npm run build` çalıştırın. Form artık doğrudan POST edecektir.
 - [ ] Referanslar gerçek ve yazılı izinli
 - [ ] KVKK metni hukuk danışmanından geçti
 - [ ] Fotoğraflar `public/images/` içine kondu
+- [ ] `src/content/media.ts` içindeki geçici CDN adresleri kaldırıldı
 - [ ] Form endpoint'i bağlandı ve test gönderimi yapıldı
 - [ ] `npm run build` hatasız çalışıyor
 - [ ] Google Search Console'a `sitemap.xml` gönderildi

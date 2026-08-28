@@ -27,9 +27,10 @@ export function ProjectCard({
       >
         <ResolvedImage
           resolvedSrc={project.resolvedImage}
-          src={project.image}
+          previewSrc={project.preview.small}
+          scene={project.scene}
+          sceneUid={project.slug}
           alt={project.imageAlt}
-          note={`${project.title} — ${project.imageAlt}`}
           imageClassName="transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04]"
         />
         <span className="absolute left-5 top-5 rounded-full bg-forest-950/60 px-4 py-1.5 text-[0.7rem] uppercase tracking-[0.14em] text-sand-100 backdrop-blur-sm">

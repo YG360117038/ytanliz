@@ -1,9 +1,11 @@
 # Fotoğraf klasörü
 
-Site, buradaki dosyaları **otomatik olarak** algılar. Bir fotoğraf yoksa
-o alanda marka renklerinde bir yer tutucu ve hangi karenin beklendiğini
-anlatan kısa bir not gösterilir. Dosyayı doğru isimle bu klasöre bırakmak
-yeterlidir — kodda hiçbir değişiklik gerekmez.
+Site, buradaki dosyaları **otomatik olarak** algılar. Dosyayı doğru isimle bu
+klasöre bırakmak yeterlidir — kodda hiçbir değişiklik gerekmez.
+
+Bir fotoğraf yoksa site boş kalmaz: önce `src/content/media.ts` içindeki geçici
+önizleme adresi, o da yüklenemezse marka paletinde çizilmiş bir peyzaj
+illüstrasyonu gösterilir. Yerel dosya bulunduğu anda ikisi de devre dışı kalır.
 
 Uzantı esnektir: `.jpg`, `.jpeg`, `.png`, `.webp` veya `.avif` kabul edilir.
 En iyi sonuç için **`.webp`** önerilir (aynı kalitede yaklaşık yarı boyut).
