@@ -3,7 +3,10 @@ import { Container } from "@/components/ui/container";
 
 export default function NotFound() {
   return (
-    <section className="flex min-h-[70svh] items-center bg-forest-900 pt-28 text-sand-100">
+    <section
+      data-tone="dark"
+      className="flex min-h-[70svh] items-center bg-forest-900 pt-28 text-sand-100"
+    >
       <Container size="narrow" className="py-24 text-center">
         <p className="eyebrow mb-7">404</p>
         <h1 className="text-[clamp(2.25rem,5vw,3.5rem)]">

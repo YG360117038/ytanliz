@@ -6,7 +6,10 @@ import { previews } from "@/content/media";
 
 export function Hero() {
   return (
-    <section className="relative flex min-h-[92svh] items-end overflow-hidden bg-forest-950">
+    <section
+      data-tone="dark"
+      className="relative flex min-h-[92svh] items-end overflow-hidden bg-forest-950"
+    >
       <div className="absolute inset-0">
         <SceneImage
           src="/images/hero-ana.jpg"

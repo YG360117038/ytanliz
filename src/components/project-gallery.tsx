@@ -63,7 +63,7 @@ export function ProjectGallery({
         })}
       </div>
 
-      <p aria-live="polite" className="mt-7 text-[0.875rem] text-sage-500">
+      <p aria-live="polite" className="mt-7 text-[0.875rem] text-sage-700">
         {visible.length} proje gösteriliyor
       </p>
 

@@ -95,7 +95,7 @@ export default async function ServiceDetailPage({
 
                 <dl className="space-y-7">
                   <div>
-                    <dt className="text-[0.8125rem] uppercase tracking-[0.14em] text-sage-500">
+                    <dt className="text-[0.8125rem] uppercase tracking-[0.14em] text-sage-700">
                       Tipik süre
                     </dt>
                     <dd className="mt-2 font-[family-name:var(--font-playfair)] text-2xl text-forest-900">
@@ -104,7 +104,7 @@ export default async function ServiceDetailPage({
                   </div>
 
                   <div className="border-t border-forest-900/12 pt-7">
-                    <dt className="text-[0.8125rem] uppercase tracking-[0.14em] text-sage-500">
+                    <dt className="text-[0.8125rem] uppercase tracking-[0.14em] text-sage-700">
                       Kimler için uygun
                     </dt>
                     <dd className="mt-3 leading-relaxed text-ink-soft">

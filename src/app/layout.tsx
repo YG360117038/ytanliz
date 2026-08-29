@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { SiteFooter } from "@/components/site-footer";
+import { RouteFocus } from "@/components/route-focus";
 import { SiteHeader } from "@/components/site-header";
 import { inter, playfair } from "@/lib/fonts";
 import { JsonLd, localBusinessJsonLd } from "@/lib/jsonld";
@@ -78,8 +79,12 @@ export default function RootLayout({
           İçeriğe geç
         </a>
 
+        <RouteFocus />
         <SiteHeader />
-        <main id="icerik">{children}</main>
+        {/* tabIndex={-1}: programatik odak alabilsin, sekme sırasına girmesin */}
+        <main id="icerik" tabIndex={-1} className="outline-none">
+          {children}
+        </main>
         <SiteFooter />
 
         <JsonLd data={localBusinessJsonLd()} />

@@ -77,7 +77,10 @@ export default async function ProjectDetailPage({
         </div>
       </section>
 
-      <section className="bg-forest-900 py-16 text-sand-100 md:py-20">
+      <section
+        data-tone="dark"
+        className="bg-forest-900 py-16 text-sand-100 md:py-20"
+      >
         <Container size="wide">
           <nav aria-label="Kırıntı navigasyonu" className="mb-8">
             <ol className="flex flex-wrap items-center gap-2 text-[0.8125rem] text-sage-400">
@@ -116,14 +119,14 @@ export default async function ProjectDetailPage({
           {/* Proje künyesi */}
           <dl className="mt-14 grid grid-cols-2 gap-y-9 border-t border-sand-200/15 pt-10 md:grid-cols-4">
             <div>
-              <dt className="text-[0.75rem] uppercase tracking-[0.16em] text-sage-500">
+              <dt className="text-[0.75rem] uppercase tracking-[0.16em] text-sage-400">
                 Konum
               </dt>
               <dd className="mt-2.5 text-sand-100">{project.location}</dd>
             </div>
             {project.facts.map((fact) => (
               <div key={fact.label}>
-                <dt className="text-[0.75rem] uppercase tracking-[0.16em] text-sage-500">
+                <dt className="text-[0.75rem] uppercase tracking-[0.16em] text-sage-400">
                   {fact.label}
                 </dt>
                 <dd className="mt-2.5 text-sand-100">{fact.value}</dd>

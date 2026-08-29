@@ -48,12 +48,12 @@ export function ProjectCard({
           >
             {project.title}
           </h3>
-          <span className="shrink-0 text-[0.8125rem] text-sage-500">
+          <span className="shrink-0 text-[0.8125rem] tabular-nums text-sage-700">
             {project.year}
           </span>
         </div>
 
-        <p className="mt-1.5 text-[0.875rem] text-sage-500">
+        <p className="mt-1.5 text-[0.875rem] text-sage-700">
           {project.location} · {project.facts[0]?.value}
         </p>
 

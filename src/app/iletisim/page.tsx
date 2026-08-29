@@ -96,7 +96,7 @@ export default function ContactPage() {
                       {site.address.postalCode} {site.address.district} /{" "}
                       {site.address.city}
                     </p>
-                    <p className="text-[0.9375rem] text-sage-500">
+                    <p className="text-[0.9375rem] text-sage-700">
                       {site.openingHours}
                     </p>
                   </address>

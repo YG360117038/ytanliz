@@ -6,7 +6,10 @@ import { previews } from "@/content/media";
 
 export function CtaBand() {
   return (
-    <section className="relative isolate overflow-hidden bg-forest-950">
+    <section
+      data-tone="dark"
+      className="relative isolate overflow-hidden bg-forest-950"
+    >
       <div className="absolute inset-0 opacity-45">
         <SceneImage
           src="/images/yasam-aksam.jpg"

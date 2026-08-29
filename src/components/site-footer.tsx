@@ -8,7 +8,7 @@ export function SiteFooter() {
   const year = new Date().getFullYear();
 
   return (
-    <footer className="bg-forest-950 text-sand-200">
+    <footer data-tone="dark" className="bg-forest-950 text-sand-200">
       <Container size="wide" className="py-20">
         <div className="grid gap-14 lg:grid-cols-12">
           <div className="lg:col-span-4">

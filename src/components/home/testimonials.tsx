@@ -38,7 +38,7 @@ export function Testimonials() {
                 <span className="block font-medium text-forest-900">
                   {testimonial.author}
                 </span>
-                <span className="mt-1 block text-[0.875rem] text-sage-500">
+                <span className="mt-1 block text-[0.875rem] text-sage-700">
                   {testimonial.role} · {testimonial.project}
                 </span>
               </figcaption>

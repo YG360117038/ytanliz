@@ -39,7 +39,7 @@ export function ServicesOverview() {
                   {service.summary}
                 </p>
 
-                <span className="mt-7 inline-flex items-center gap-2 text-[0.8125rem] uppercase tracking-[0.14em] text-sage-500">
+                <span className="mt-7 inline-flex items-center gap-2 text-[0.8125rem] uppercase tracking-[0.14em] text-sage-700">
                   {service.duration}
                   <span
                     aria-hidden="true"

@@ -39,7 +39,7 @@ export default function ProcessPage() {
                     <span className="font-[family-name:var(--font-playfair)] text-5xl text-brass-500">
                       {step.number}
                     </span>
-                    <p className="mt-4 text-[0.8125rem] uppercase tracking-[0.14em] text-sage-500">
+                    <p className="mt-4 text-[0.8125rem] uppercase tracking-[0.14em] text-sage-700">
                       {step.duration}
                     </p>
                   </div>
@@ -50,7 +50,7 @@ export default function ProcessPage() {
                       {step.description}
                     </p>
                     <p className="mt-7 inline-flex flex-wrap gap-x-2 bg-sand-200 px-5 py-3 text-[0.9375rem]">
-                      <span className="text-sage-500">Elinize geçen:</span>
+                      <span className="text-sage-700">Elinize geçen:</span>
                       <span className="text-forest-900">{step.output}</span>
                     </p>
                   </div>

@@ -15,7 +15,10 @@ export function PageHero({
   breadcrumbs?: { name: string; href: string }[];
 }) {
   return (
-    <section className="bg-forest-900 pb-20 pt-36 text-sand-100 md:pb-28 md:pt-44">
+    <section
+      data-tone="dark"
+      className="bg-forest-900 pb-20 pt-36 text-sand-100 md:pb-28 md:pt-44"
+    >
       <Container size="wide">
         {breadcrumbs?.length ? (
           <nav aria-label="Kırıntı navigasyonu" className="mb-9">

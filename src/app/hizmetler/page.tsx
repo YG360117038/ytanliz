@@ -45,7 +45,7 @@ export default function ServicesPage() {
                     <h2 className="text-2xl text-forest-900 md:text-[1.75rem]">
                       {service.title}
                     </h2>
-                    <p className="mt-3 text-[0.8125rem] uppercase tracking-[0.14em] text-sage-500">
+                    <p className="mt-3 text-[0.8125rem] uppercase tracking-[0.14em] text-sage-700">
                       {service.duration}
                     </p>
                   </div>

@@ -13,8 +13,17 @@
   --color-forest-800: #2C4033;
   --color-forest-700: #3D5544;
 
+  /* sage-700 ve brass-700, açık zeminde METİN için tek geçerli tonlardır.
+     Ölçülen kontrastlar (WCAG AA, normal metin 4.5:1 ister):
+       sage-500 #6B7C63  → kağıtta 4.22, kumda 3.50  ✗ kalıyor
+       sage-700 #56634F  → kağıtta 6.01, kumda 4.99  ✓
+       brass-500 #A98B5C → kağıtta 3.03, kumda 2.51  ✗ ağır kalıyor
+       brass-700 #6F5B3B → kağıtta 6.12, kumda 5.08  ✓
+     sage-500 ve brass-500 yalnızca dekoratif öğelerde (çizgi, ok, ikon)
+     kullanılır; onlar için 3:1 metin dışı eşiği geçerlidir. */
+  --color-sage-700: #56634f;
   --color-sage-600: #556349;
-  --color-sage-500: #6b7c63; /* İkincil — ikon, çizgi, ikincil metin */
+  --color-sage-500: #6b7c63; /* dekoratif — metin için sage-700 kullanın */
   --color-sage-400: #8B9A83;
   --color-sage-300: #AFBAA8;
 
@@ -26,8 +35,9 @@
   --color-ink: #16181a; /* Gövde metni */
   --color-ink-soft: #4A4E50;
 
+  --color-brass-700: #6f5b3b;
   --color-brass-600: #8F7349;
-  --color-brass-500: #a98b5c; /* Aksan — cimrice kullanılır, %10'u aşmaz */
+  --color-brass-500: #a98b5c; /* dekoratif — metin için brass-700 / brass-400 */
   --color-brass-400: #C4A97D;
 
   /* Tipografi — Playfair Display (başlık) + Inter (gövde).
@@ -46,6 +56,10 @@
   html {
     scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
+
+    /* Sabit başlık, klavyeyle odaklanan öğeyi örtmemeli.
+       Çapa bağlantıları ve odak kaydırması bu payı bırakır. */
+    scroll-padding-top: 6.5rem;
   }
 
   body {
@@ -58,6 +72,23 @@
     text-rendering: optimizeLegibility;
   }
 
+  /* Dokunmatik cihazlarda ~300ms tıklama gecikmesini kaldırır. */
+  a, button, summary, label, [role="button"] {
+    touch-action: manipulation;
+  }
+
+  /* Tarayıcı varsayılanında <button> imleci "default" gelir; tıklanabilir
+     olduğu görsel olarak belli olmalı. */
+  button:not(:disabled),
+  summary,
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: not-allowed;
+  }
+
   h1, h2, h3, h4 {
     font-family: var(--font-display);
     font-weight: 400; /* Serif başlıklar ince ağırlıkta daha pahalı görünür */
@@ -67,6 +98,12 @@
   }
 
   p { text-wrap: pretty; }
+
+  /* E-posta, alan adı gibi uzun belirteçler dar ekranda taşmak yerine
+     satır atlasın. Normal metne break-all uygulanmaz — o okumayı bozar. */
+  address, .wrap-anywhere {
+    overflow-wrap: anywhere;
+  }
 
   ::selection {
     background-color: var(--color-forest-900);
@@ -82,13 +119,20 @@
 }
 
 @layer components {
-  /* Bölüm üstü küçük etiket — "eyebrow" */
+  /* Bölüm üstü küçük etiket — "eyebrow".
+     12px büyük harf = normal metin sayılır, yani 4.5:1 gerekir.
+     Açık zeminde brass-700, koyu zeminde brass-400 kullanılır; koyu
+     bölümler kendilerini `data-tone="dark"` ile işaretler. */
   .eyebrow {
     font-size: 0.75rem;
     font-weight: 500;
     letter-spacing: 0.18em;
     text-transform: uppercase;
-    color: var(--color-brass-500);
+    color: var(--color-brass-700);
+  }
+
+  [data-tone="dark"] .eyebrow {
+    color: var(--color-brass-400);
   }
 
   /* Hero okunabilirlik perdesi.

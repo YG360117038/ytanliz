@@ -17,7 +17,7 @@ export function TrustBar() {
             >
               <dt className="sr-only">{stat.label}</dt>
               <dd>
-                <span className="block font-[family-name:var(--font-playfair)] text-5xl text-forest-900 md:text-6xl">
+                <span className="block font-[family-name:var(--font-playfair)] text-5xl tabular-nums text-forest-900 md:text-6xl">
                   {stat.value}
                   <span className="text-brass-500">{stat.suffix}</span>
                 </span>

@@ -15,6 +15,8 @@ export function Section({
   return (
     <section
       id={id}
+      // Koyu bölümler kendini işaretler; .eyebrow rengi buna göre değişir.
+      data-tone={tone === "forest" ? "dark" : undefined}
       className={cn(
         "py-20 md:py-28 lg:py-32",
         tone === "paper" && "bg-paper text-ink",
