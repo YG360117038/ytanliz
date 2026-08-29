@@ -1,18 +1,24 @@
+import { TextLink } from "@/components/ui/button";
 import { Container } from "@/components/ui/container";
 import { Reveal } from "@/components/ui/reveal";
 import { SceneImage } from "@/components/ui/scene-image";
-import { TextLink } from "@/components/ui/button";
 import { previews } from "@/content/media";
 
-/** Marka hikâyesi. BRAND.md §1 — isim bir hediyedir:
- *  güven iddia edilmez, kanıtlanır. Bu bölüm o iddiayı üstlenir. */
+/* Marka hikâyesi — BRAND.md §1: isim bir hediyedir, güven iddia edilmez
+   kanıtlanır.
+
+   Düzen bilinçli olarak asimetriktir: görsel sol kenardan taşar, metin
+   paneli onun üstüne biner. Yan yana iki eşit sütun sakin ama sıradan
+   durur; bindirme, iki katmanı tek bir kompozisyona bağlar. Bindirme
+   yalnızca geniş ekranlarda uygulanır — dar ekranda üst üste yığılır. */
 export function Philosophy() {
   return (
-    <section className="bg-paper py-20 md:py-28 lg:py-32">
+    <section className="overflow-hidden bg-paper py-20 md:py-28 lg:py-32">
       <Container size="wide">
-        <div className="grid items-center gap-14 lg:grid-cols-12 lg:gap-20">
-          <Reveal className="lg:col-span-6">
-            <div className="aspect-[4/5] overflow-hidden md:aspect-[4/3] lg:aspect-[4/5]">
+        <div className="relative lg:grid lg:grid-cols-12 lg:items-center">
+          {/* Görsel — geniş ekranda sol kenardan taşar */}
+          <Reveal className="lg:col-span-6 lg:col-start-1 lg:row-start-1">
+            <div className="aspect-[4/5] overflow-hidden md:aspect-[3/2] lg:aspect-[4/5] lg:-ml-[max(0px,calc((100vw-1440px)/2+2.5rem))]">
               <SceneImage
                 src="/images/malzeme-detay.jpg"
                 previewSrc={previews.malzeme.full}
@@ -22,15 +28,23 @@ export function Philosophy() {
             </div>
           </Reveal>
 
-          <div className="lg:col-span-6">
-            <Reveal>
-              <p className="eyebrow mb-7">Neden bu isim</p>
+          {/* Metin paneli — görselin üstüne binen kum zeminli blok */}
+          <Reveal
+            delay={120}
+            className="relative z-10 -mt-16 lg:col-span-7 lg:col-start-6 lg:row-start-1 lg:-ml-16 lg:mt-0"
+          >
+            <div className="bg-sand-200 p-9 md:p-12 lg:p-14">
+              <p className="eyebrow mb-6">Neden bu isim</p>
 
-              <h2 className="text-4xl text-forest-900 md:text-[3.25rem]">
-                Bir bahçe, güven işidir
+              <h2 className="text-[2rem] leading-[1.1] text-forest-900 md:text-[2.75rem]">
+                Bir bahçe,
+                <br />
+                <em className="font-normal italic text-brass-700">
+                  güven işidir
+                </em>
               </h2>
 
-              <div className="mt-8 space-y-6 text-lg leading-relaxed text-ink-soft">
+              <div className="mt-7 space-y-5 leading-relaxed text-ink-soft">
                 <p>
                   Peyzaj, çoğu ev sahibinin hayatında yalnızca bir kez vereceği
                   bir karardır. Görmediğiniz bir şeyin parasını, bitmesi aylar
@@ -47,7 +61,7 @@ export function Philosophy() {
                 </p>
               </div>
 
-              <ul className="mt-11 space-y-5">
+              <ul className="mt-9 divide-y divide-forest-900/12 border-t border-forest-900/12">
                 {[
                   {
                     title: "Bütçe baştan yazılır",
@@ -61,12 +75,11 @@ export function Philosophy() {
                     title: "İki yıl bitki garantisi",
                     body: "Bakım talimatına uyulduğu sürece kaybedilen bitki yenilenir.",
                   },
-                ].map((item) => (
-                  <li key={item.title} className="flex gap-4">
-                    <span
-                      aria-hidden="true"
-                      className="mt-2.5 h-px w-7 shrink-0 bg-brass-500"
-                    />
+                ].map((item, index) => (
+                  <li key={item.title} className="flex gap-5 py-5">
+                    <span className="font-[family-name:var(--font-playfair)] text-sm tabular-nums text-brass-700">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     <div>
                       <span className="block font-medium text-forest-900">
                         {item.title}
@@ -79,11 +92,11 @@ export function Philosophy() {
                 ))}
               </ul>
 
-              <div className="mt-11">
+              <div className="mt-9">
                 <TextLink href="/hakkimizda/">Stüdyoyu tanıyın</TextLink>
               </div>
-            </Reveal>
-          </div>
+            </div>
+          </Reveal>
         </div>
       </Container>
     </section>

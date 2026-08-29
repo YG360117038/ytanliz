@@ -635,49 +635,116 @@ function CourtyardScene({ g, dim }: SceneProps) {
 }
 
 /* ------------------------------ MALZEME -----------------------------
-   Makro. Açık andezit taş ve sıcak ahşap arasındaki değer ve sıcaklık
-   farkı, bu karenin tek konusudur.                                    */
+   Makro detay: yarma andezit taş ile ısıl işlem görmüş çamın birleşimi.
+
+   Önceki sürüm düz bir dokuydu ve büyük gösterimde lekeye dönüşüyordu.
+   Bu kurguda malzemeler ayrı ayrı okunur: taş, derzleri belli bloklar
+   hâlinde ve üst kenarları ışık alacak biçimde; ahşap, arası görünen
+   ayrı tahtalar hâlinde. Aradaki yosun bandı kompozisyonun odağıdır.  */
 function MaterialScene({ g, dim }: SceneProps) {
+  const rows = [
+    { y: 0, h: 118, offset: 0 },
+    { y: 118, h: 104, offset: 150 },
+    { y: 222, h: 112, offset: 60 },
+    { y: 334, h: 96, offset: 210 },
+  ];
+
   return (
     <g>
-      {/* Andezit — açık, benekli */}
-      <rect x="0" y="0" width="1600" height="430" fill="#8E8C82" />
-      {Array.from({ length: 54 }).map((_, i) => (
-        <ellipse key={i} cx={(i * 197) % 1600} cy={(i * 131) % 420}
-                 rx={20 + (i % 5) * 12} ry={14 + (i % 4) * 9}
-                 fill={i % 2 ? "#76746B" : "#A8A69B"} opacity="0.45" />
-      ))}
-      {[92, 208, 318, 396].map((y, i) => (
-        <path key={y}
-              d={`M0 ${y} C 320 ${y - 22}, 720 ${y + 26}, 1080 ${y - 12} S 1420 ${y + 18}, 1600 ${y + 4}`}
-              stroke="#5E5C55" strokeWidth={3 + (i % 2) * 2} fill="none" opacity="0.55" />
-      ))}
+      <defs>
+        <linearGradient id={g("stone")} x1="0" y1="0" x2="0.3" y2="1">
+          <stop offset="0%" stopColor="#A9A79C" />
+          <stop offset="100%" stopColor="#7C7A70" />
+        </linearGradient>
+        <linearGradient id={g("wood")} x1="0" y1="0" x2="0.2" y2="1">
+          <stop offset="0%" stopColor="#8A6842" />
+          <stop offset="100%" stopColor="#5E4630" />
+        </linearGradient>
+      </defs>
 
-      {/* Derz — yosun bandı ve su damlaları */}
-      <rect x="0" y="424" width="1600" height="34" fill="#1B231A" />
-      <path d="M0 430 C 260 420, 440 446, 700 434 S 1160 422, 1600 440 L1600 458 L0 458 Z" fill="#4E6A44" />
-      {[200, 460, 760, 1040, 1320, 1520].map((x, i) => (
-        <ellipse key={x} cx={x} cy={438 + (i % 2) * 6} rx="13" ry="10" fill="#E2ECD8" opacity="0.55" />
-      ))}
+      {/* --- Yarma andezit: derzleri belli bloklar --- */}
+      <rect x="0" y="0" width="1600" height="430" fill={`url(#${g("stone")})`} />
+      {rows.map((row, r) =>
+        Array.from({ length: 6 }).map((_, c) => {
+          const w = 300 + ((r + c) % 3) * 60;
+          const x = -row.offset + c * (w + 10);
+          const tone = ["#B4B2A6", "#98968C", "#A4A298", "#8C8A80"][(r + c) % 4];
+          return (
+            <g key={`${r}-${c}`}>
+              <rect x={x} y={row.y} width={w} height={row.h - 8} fill={tone} />
+              {/* Üst kenar ışığı — ışık sol üstten gelir */}
+              <rect x={x} y={row.y} width={w} height="7" fill="#D2D0C4" opacity="0.55" />
+              <rect x={x} y={row.y} width="6" height={row.h - 8} fill="#C4C2B6" opacity="0.35" />
+              {/* Taşın kendi beneği */}
+              {Array.from({ length: 4 }).map((_, k) => (
+                <ellipse
+                  key={k}
+                  cx={x + 50 + ((k * 97) % (w - 90))}
+                  cy={row.y + 26 + ((k * 41) % (row.h - 52))}
+                  rx={16 + (k % 3) * 9}
+                  ry={10 + (k % 2) * 6}
+                  fill={k % 2 ? "#6E6C63" : "#C0BEB2"}
+                  opacity="0.3"
+                />
+              ))}
+            </g>
+          );
+        }),
+      )}
 
-      {/* Isıl işlem görmüş çam — sıcak, damarlı */}
-      <rect x="0" y="458" width="1600" height="442" fill="#7A5C3C" />
-      {Array.from({ length: 12 }).map((_, i) => (
-        <rect key={i} x="0" y={470 + i * 36} width="1600" height="5" fill="#4E3A24" opacity="0.55" />
-      ))}
-      {Array.from({ length: 8 }).map((_, i) => (
-        <path key={i} d={`M${-40 + i * 220} 458 C ${90 + i * 220} 590, ${10 + i * 220} 740, ${130 + i * 220} 900`}
-              stroke="#95724A" strokeWidth="10" fill="none" opacity="0.5" />
-      ))}
-      {[[340, 620], [980, 730], [1360, 566]].map(([x, y], i) => (
-        <g key={i}>
-          <ellipse cx={x} cy={y} rx="38" ry="24" fill="#4E3A24" opacity="0.7" />
-          <ellipse cx={x} cy={y} rx="18" ry="11" fill="#33261A" opacity="0.8" />
+      {/* --- Derz: yosun bandı ve su damlaları (odak) --- */}
+      <rect x="0" y="422" width="1600" height="30" fill="#161D16" />
+      <path
+        d="M0 428 C 240 418, 430 444, 690 432 S 1150 420, 1600 438 L1600 456 L0 456 Z"
+        fill="#4E6A44"
+      />
+      <path
+        d="M0 428 C 240 418, 430 444, 690 432 S 1150 420, 1600 438"
+        stroke="#7FA06E" strokeWidth="4" fill="none" opacity="0.6"
+      />
+      {[190, 455, 745, 1035, 1310, 1520].map((x, i) => (
+        <g key={x}>
+          <ellipse cx={x} cy={436 + (i % 2) * 7} rx="15" ry="12" fill="#EDF3E6" opacity="0.6" />
+          <ellipse cx={x - 4} cy={432 + (i % 2) * 7} rx="5" ry="4" fill="#FFFFFF" opacity="0.75" />
         </g>
       ))}
 
-      {/* Yandan gelen yumuşak ışık */}
-      <ellipse cx="260" cy="120" rx="700" ry="380" fill="#FFF4D6" opacity="0.14" />
+      {/* --- Isıl işlem görmüş çam: ayrı tahtalar --- */}
+      <rect x="0" y="452" width="1600" height="448" fill={`url(#${g("wood")})`} />
+      {Array.from({ length: 6 }).map((_, i) => {
+        const y = 460 + i * 74;
+        const tone = ["#8A6842", "#7A5C3C", "#946F46", "#6E5236"][i % 4];
+        return (
+          <g key={i}>
+            <rect x="0" y={y} width="1600" height="66" fill={tone} />
+            {/* Tahta üst kenarı ışık, alt kenarı gölge */}
+            <rect x="0" y={y} width="1600" height="3" fill="#C29A64" opacity="0.5" />
+            <rect x="0" y={y + 66} width="1600" height="8" fill="#3A2A1B" opacity="0.75" />
+            {/* Damar */}
+            {Array.from({ length: 5 }).map((_, k) => (
+              <path
+                key={k}
+                d={`M${-60 + k * 340} ${y + 8}
+                    C ${60 + k * 340} ${y + 26}, ${20 + k * 340} ${y + 44}, ${140 + k * 340} ${y + 60}`}
+                stroke={i % 2 ? "#5E4630" : "#A88054"}
+                strokeWidth="4"
+                fill="none"
+                opacity="0.45"
+              />
+            ))}
+          </g>
+        );
+      })}
+      {/* Budaklar */}
+      {[[360, 530], [1010, 682], [1390, 604]].map(([x, y], i) => (
+        <g key={i}>
+          <ellipse cx={x} cy={y} rx="34" ry="21" fill="#4A3524" opacity="0.75" />
+          <ellipse cx={x} cy={y} rx="16" ry="10" fill="#2E2116" opacity="0.85" />
+        </g>
+      ))}
+
+      {/* Sol üstten gelen yumuşak ışık */}
+      <ellipse cx="240" cy="90" rx="720" ry="400" fill="#FFF4D6" opacity="0.16" />
       <Vignette g={g} dim={dim} />
     </g>
   );
