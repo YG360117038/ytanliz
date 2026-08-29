@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Container } from "@/components/ui/container";
 import { Logo } from "@/components/ui/logo";
 import { services } from "@/content/services";
+import { regions } from "@/content/regions";
 import { navigation, site } from "@/content/site";
 
 export function SiteFooter() {
@@ -97,12 +98,24 @@ export function SiteFooter() {
           </div>
         </div>
 
-        {/* Yerel SEO: hizmet verilen bölgeler */}
+        {/* Hizmet bölgeleri — her ilçe kendi sayfasına bağlanır.
+            İç bağlantı ağı, yerel aramada bu sayfaların bulunmasını sağlar. */}
         <div className="mt-16 border-t border-sand-200/10 pt-8">
-          <p className="text-[0.8125rem] leading-relaxed text-sage-400">
-            <span className="text-sage-300">Hizmet bölgeleri: </span>
-            {site.serviceAreas.join(" · ")}
-          </p>
+          <h2 className="eyebrow mb-5">
+            {site.address.city} hizmet bölgeleri
+          </h2>
+          <ul className="flex flex-wrap gap-x-5 gap-y-2.5">
+            {regions.map((region) => (
+              <li key={region.slug}>
+                <Link
+                  href={`/bolgeler/${region.slug}/`}
+                  className="text-[0.8125rem] text-sage-300 transition-colors duration-300 hover:text-sand-100"
+                >
+                  {region.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </div>
 
         <div className="mt-8 flex flex-col gap-3 border-t border-sand-200/10 pt-8 text-[0.8125rem] text-sage-400 sm:flex-row sm:items-center sm:justify-between">

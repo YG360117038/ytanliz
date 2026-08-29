@@ -1,4 +1,5 @@
 import { faqs } from "@/content/faq";
+import type { Region } from "@/content/regions";
 import { services } from "@/content/services";
 import { site } from "@/content/site";
 
@@ -19,6 +20,13 @@ export function localBusinessJsonLd() {
     foundingDate: String(site.foundedYear),
     image: `${site.url}/images/hero-ana.jpg`,
     priceRange: "$$$",
+    /* Google'ın haritada ve yerel sonuçlarda konumlandırması için.
+       Adresle birlikte verildiğinde eşleşme güvenilirliği artar. */
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: site.geo.latitude,
+      longitude: site.geo.longitude,
+    },
     address: {
       "@type": "PostalAddress",
       streetAddress: site.address.street,
@@ -27,10 +35,21 @@ export function localBusinessJsonLd() {
       postalCode: site.address.postalCode,
       addressCountry: site.address.country,
     },
+    /* Hizmet alanı hem ilçe listesi hem de merkezden yarıçap olarak
+       verilir; ikisi birlikte yerel eşleşmeyi güçlendirir. */
     areaServed: site.serviceAreas.map((area) => ({
       "@type": "Place",
       name: `${area}, ${site.address.city}`,
     })),
+    serviceArea: {
+      "@type": "GeoCircle",
+      geoMidpoint: {
+        "@type": "GeoCoordinates",
+        latitude: site.geo.latitude,
+        longitude: site.geo.longitude,
+      },
+      geoRadius: "80000",
+    },
     hasOfferCatalog: {
       "@type": "OfferCatalog",
       name: "Peyzaj hizmetleri",
@@ -57,6 +76,26 @@ export function faqJsonLd() {
       name: faq.question,
       acceptedAnswer: { "@type": "Answer", text: faq.answer },
     })),
+  };
+}
+
+/** Bölge sayfası için Service şeması.
+ *  Hizmetin hangi coğrafyada verildiğini açıkça bildirir; ilçe bazlı
+ *  aramalarda sayfanın doğru yere eşleşmesini sağlar. */
+export function regionServiceJsonLd(region: Region) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "@id": `${site.url}/bolgeler/${region.slug}/#hizmet`,
+    name: region.title,
+    description: region.metaDescription,
+    serviceType: "Peyzaj mimarlığı ve bahçe uygulaması",
+    provider: { "@id": `${site.url}/#studyo` },
+    areaServed: {
+      "@type": "AdministrativeArea",
+      name: `${region.name}, ${site.address.city}`,
+    },
+    url: `${site.url}/bolgeler/${region.slug}/`,
   };
 }
 

@@ -114,6 +114,44 @@ export const services: Service[] = [
       "Havuzu olan veya havuz yaptıracak villa sahipleri, butik otel ve tesisler.",
   },
   {
+    slug: "rulo-cim-uygulamasi",
+    title: "Rulo Çim Uygulaması",
+    summary:
+      "İşin yarısı serimden öncedir: zemin hazırlığı atlanan rulo çim iki sezonda kelleşir.",
+    intro:
+      "Rulo çim, serildiği gün kusursuz görünür; sorunlar ikinci yıl çıkar. Altındaki zemin sıkışıksa kök aşağı inemez, drenaj yoksa su göllenir, tesviye bozuksa sulama eşit dağılmaz. Bu yüzden serim tarihini değil, zemin hazırlığını konuşuruz.",
+    deliverables: [
+      "Mevcut zemin sıkışıklığı ve drenaj değerlendirmesi",
+      "Frezeleme, tesviye ve kot düzeltme",
+      "Bitkisel toprak ve dikim öncesi gübre takviyesi",
+      "Kullanım amacına göre çim türü seçimi",
+      "Serim, silindir ve ilk sulama programı",
+      "İlk 4 hafta tutunma takibi",
+    ],
+    duration: "1 – 2 hafta",
+    suitedFor:
+      "Yeni kurulan bahçeler, tutunamayan çim alanların yenilenmesi ve hızlı sonuç gereken teslim öncesi projeler.",
+  },
+  {
+    slug: "dikey-bahce-sistemleri",
+    title: "Dikey Bahçe Sistemleri",
+    summary:
+      "Sulaması, drenajı ve besleme hattı arkasına gizlenmiş; duvarı kalıcı biçimde yeşile çeviren modüler sistemler.",
+    intro:
+      "Dikey bahçe, bitki asmak değil bir altyapı işidir. Panel arkasındaki su yalıtımı, damlama hattının basınç dengesi ve besleme çözeltisi doğru kurulmazsa sistem birkaç ayda üstten kurur, alttan çürür. Hatay'ın nemli ve sıcak yazlarında tür seçimi bu dengeyi belirleyen asıl karardır.",
+    deliverables: [
+      "Duvar taşıma kapasitesi ve su yalıtımı kontrolü",
+      "Modüler taşıyıcı kasa ve kök tutucu katman",
+      "Basınç dengeli damlama hattı ve toplama kanalı",
+      "Otomatik besleme (fertigasyon) ünitesi",
+      "Işık koşuluna göre iç veya dış mekân bitki paleti",
+      "Aylık bakım ve bitki yenileme programı",
+    ],
+    duration: "2 – 4 hafta",
+    suitedFor:
+      "Dar avlular, sağır duvarlar, otel ve ofis girişleri, kurumsal karşılama alanları.",
+  },
+  {
     slug: "bakim-sozlesmeleri",
     title: "Yıllık Bakım Sözleşmeleri",
     summary:

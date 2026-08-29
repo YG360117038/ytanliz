@@ -48,7 +48,7 @@ export const projects: Project[] = [
     slug: "yamac-villa-bahcesi",
     title: "Yamaç Villa Bahçesi",
     category: "Villa Bahçesi",
-    location: "Beykoz, İstanbul",
+    location: "Defne, Hatay",
     year: 2024,
     facts: [
       { label: "Alan", value: "1.850 m²" },
@@ -57,7 +57,7 @@ export const projects: Project[] = [
       { label: "Kot farkı", value: "6,4 m" },
     ],
     summary:
-      "Boğaz'a bakan 1.850 m²'lik eğimli arazi, üç kullanılabilir terasa bölünerek yaşanabilir bir bahçeye dönüştürüldü.",
+      "Amanos eteklerinde 1.850 m²'lik eğimli arazi, üç kullanılabilir terasa bölünerek yaşanabilir bir bahçeye dönüştürüldü.",
     challenge:
       "Arazinin uçtan uca 6,4 metre kot farkı vardı ve yüzey suyu her yağmurda evin bodrum duvarına yöneliyordu. Mevcut çim alan eğim nedeniyle kullanılamıyor, mal sahibi bahçenin yalnızca eve en yakın 40 m²'lik bölümünü kullanabiliyordu.",
     solution:
@@ -73,10 +73,10 @@ export const projects: Project[] = [
     ],
     plants: [
       "Olea europaea (zeytin, çok gövdeli)",
-      "Lavandula angustifolia",
-      "Stipa tenuissima",
+      "Ceratonia siliqua (keçiboynuzu)",
+      "Pistacia lentiscus (sakız)",
       "Rosmarinus officinalis 'Prostratus'",
-      "Cercis siliquastrum",
+      "Lavandula angustifolia",
     ],
     image: "/images/proje-yamac-villa.jpg",
     scene: "terrace",
@@ -89,7 +89,7 @@ export const projects: Project[] = [
     slug: "cati-terasi-donusumu",
     title: "Çatı Terası Dönüşümü",
     category: "Çatı & Teras",
-    location: "Şişli, İstanbul",
+    location: "Antakya, Hatay",
     year: 2025,
     facts: [
       { label: "Alan", value: "140 m²" },
@@ -113,9 +113,9 @@ export const projects: Project[] = [
       "Damlama sulama ve akıllı kontrol ünitesi",
     ],
     plants: [
-      "Miscanthus sinensis 'Gracillimus'",
       "Pennisetum alopecuroides",
-      "Amelanchier lamarckii (çok gövdeli)",
+      "Myrtus communis (mersin)",
+      "Punica granatum 'Nana' (bodur nar)",
       "Perovskia atriplicifolia",
       "Sedum türleri",
     ],
@@ -130,7 +130,7 @@ export const projects: Project[] = [
     slug: "havuz-cevresi-aksam-peyzaji",
     title: "Havuz Çevresi ve Akşam Peyzajı",
     category: "Havuz & Su",
-    location: "Büyükçekmece, İstanbul",
+    location: "Arsuz, Hatay",
     year: 2024,
     facts: [
       { label: "Alan", value: "780 m²" },
@@ -143,7 +143,7 @@ export const projects: Project[] = [
     challenge:
       "Havuz, bahçeden bağımsız biçimde yapılmış; çevresindeki açık renk seramik kaplama gündüz gözü alacak kadar yansıtıyor, ıslanınca kayganlaşıyordu. Bahçe gün batımından sonra tamamen kullanılamıyordu.",
     solution:
-      "Kaplamayı ıslak tutuş sınıfı yüksek, koyu tonlu doğal taşla değiştirdik ve havuz kenarına 40 cm'lik ızgaralı drenaj kanalı ekledik. Havuzu bahçeye bağlamak için iki uzun kenara servi ve süs otu bandı yerleştirdik. Aydınlatmayı üç senaryoya böldük: yüzme, akşam yemeği ve gece geçiş.",
+      "Kaplamayı ıslak tutuş sınıfı yüksek, koyu tonlu doğal taşla değiştirdik ve havuz kenarına 40 cm'lik ızgaralı drenaj kanalı ekledik. Kıyıya yakın konumu nedeniyle bitki paletini tuz serpintisine dayanıklı türlerden kurduk. Aydınlatmayı üç senaryoya böldük: yüzme, akşam yemeği ve gece geçiş.",
     outcome:
       "Islak zeminde kayma şikâyeti ortadan kalktı. Bahçe kullanımı akşam saatlerine yayıldı; mal sahibi teslimden sonra yıllık bakım sözleşmesine geçti.",
     materials: [
@@ -155,10 +155,10 @@ export const projects: Project[] = [
     ],
     plants: [
       "Cupressus sempervirens 'Stricta'",
-      "Nerium oleander (beyaz)",
-      "Muhlenbergia capillaris",
-      "Trachelospermum jasminoides",
-      "Agapanthus africanus",
+      "Nerium oleander (zakkum, beyaz)",
+      "Bougainvillea glabra (begonvil)",
+      "Pittosporum tobira",
+      "Trachelospermum jasminoides (yasemin)",
     ],
     image: "/images/proje-havuz-cevresi.jpg",
     scene: "pool",
@@ -171,7 +171,7 @@ export const projects: Project[] = [
     slug: "site-ortak-alan-yenilemesi",
     title: "Site Ortak Alan Yenilemesi",
     category: "Site & Ortak Alan",
-    location: "Çekmeköy, İstanbul",
+    location: "İskenderun, Hatay",
     year: 2023,
     facts: [
       { label: "Alan", value: "4.200 m²" },
@@ -196,10 +196,10 @@ export const projects: Project[] = [
     ],
     plants: [
       "Liriope muscari",
-      "Hedera helix 'Hibernica'",
-      "Carex morrowii",
-      "Prunus laurocerasus",
-      "Tilia tomentosa (mevcut, korundu)",
+      "Myrtus communis (mersin)",
+      "Nerium oleander (zakkum)",
+      "Pittosporum tobira",
+      "Ceratonia siliqua (keçiboynuzu, mevcut, korundu)",
     ],
     image: "/images/proje-site-ortak-alan.jpg",
     scene: "grove",
@@ -212,7 +212,7 @@ export const projects: Project[] = [
     slug: "ic-avlu-su-bahcesi",
     title: "İç Avlu Su Bahçesi",
     category: "Avlu & Küçük Bahçe",
-    location: "Sarıyer, İstanbul",
+    location: "Antakya, Hatay",
     year: 2025,
     facts: [
       { label: "Alan", value: "62 m²" },
@@ -225,7 +225,7 @@ export const projects: Project[] = [
     challenge:
       "Dört tarafı duvarla çevrili avlu günde 2,5 saatten az doğrudan güneş alıyordu ve daha önce dikilen güneş sever bitkiler sürekli ölüyordu. Alan, komşu klima dış ünitelerinin sesini de taşıyordu.",
     solution:
-      "Bitki paletini tamamen gölge ve yarı gölge türlerine çevirdik; renk yerine doku ve yaprak formu üzerinden kurguladık. Sesi maskelemek için kuzey duvarına ince perde akışlı, dinamik gürültüsü düşük bir su öğesi yerleştirdik. Duvarları kireç sıvayla kırık beyaza boyayarak mevcut ışığı avluya geri yansıttık.",
+      "Bitki paletini tamamen gölge ve yarı gölge türlerine çevirdik; renk yerine doku, koku ve yaprak formu üzerinden kurguladık. Antakya'nın avlu bahçesi geleneğine bağlı kalarak merkeze turunç ve defne yerleştirdik. Sesi maskelemek için kuzey duvarına ince perde akışlı, dinamik gürültüsü düşük bir su öğesi yerleştirdik. Duvarları kireç sıvayla kırık beyaza boyayarak mevcut ışığı avluya geri yansıttık.",
     outcome:
       "Bitki kaybı ilk yıl sıfır oldu. Su öğesi, dış ünite sesini algı düzeyinde belirgin biçimde geri plana attı ve avlu evin oturma alanının uzantısı hâline geldi.",
     materials: [
@@ -236,9 +236,9 @@ export const projects: Project[] = [
       "Sıcak beyaz gizli duvar aydınlatması",
     ],
     plants: [
-      "Acer palmatum 'Dissectum'",
-      "Dryopteris erythrosora",
-      "Hakonechloa macra",
+      "Citrus aurantium (turunç)",
+      "Laurus nobilis (defne)",
+      "Dryopteris erythrosora (eğrelti)",
       "Fatsia japonica",
       "Yosun karışımı (yerinde tutundurma)",
     ],

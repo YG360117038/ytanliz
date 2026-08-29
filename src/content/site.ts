@@ -13,40 +13,49 @@ export const site = {
   legalName: "Güven Peyzaj Mimarlık ve Uygulama",
   tagline: "Zamanla güzelleşen bahçeler.",
   shortDescription:
-    "Villa, müstakil konut ve butik ticari alanlar için peyzaj mimarlığı ve uygulama stüdyosu.",
+    "Hatay'da villa, müstakil konut ve butik ticari alanlar için peyzaj mimarlığı ve uygulama stüdyosu.",
   description:
-    "Güven Peyzaj; projeyi çizen ekibin aynı zamanda uyguladığı ve yıllarca yaşattığı bir peyzaj mimarlığı stüdyosudur. Tasarım, uygulama ve bakım tek elden yürütülür.",
+    "Güven Peyzaj; Hatay ve çevresinde projeyi çizen ekibin aynı zamanda uyguladığı ve yıllarca yaşattığı bir peyzaj mimarlığı stüdyosudur. Antakya, Defne, İskenderun ve Arsuz başta olmak üzere bölgenin tamamında tasarım, uygulama ve bakım tek elden yürütülür.",
 
   /** ⚠️ Yayına almadan önce gerçek alan adıyla değiştirin. */
   url: "https://www.guvenpeyzaj.com",
 
   foundedYear: 2009,
 
-  /** ⚠️ Örnek iletişim bilgileri — değiştirin. */
-  phone: "+90 (216) 000 00 00",
-  phoneHref: "+902160000000",
-  whatsappHref: "https://wa.me/902160000000",
+  /** ⚠️ Örnek iletişim bilgileri — değiştirin. 326, Hatay alan kodudur. */
+  phone: "+90 (326) 000 00 00",
+  phoneHref: "+903260000000",
+  whatsappHref: "https://wa.me/903260000000",
   email: "studyo@guvenpeyzaj.com",
 
   /** ⚠️ Örnek adres — Google Haritalar ve JSON-LD bu bilgiyi kullanır. */
   address: {
     street: "Örnek Mahallesi, Peyzaj Caddesi No: 00",
-    district: "Beykoz",
-    city: "İstanbul",
-    postalCode: "34800",
+    district: "Antakya",
+    city: "Hatay",
+    postalCode: "31000",
     country: "TR",
   },
 
-  /** Yerel SEO için hizmet verilen bölgeler. */
+  /** Google İşletme Profili ve JSON-LD için merkez konum (Antakya). */
+  geo: { latitude: 36.2023, longitude: 36.1613 },
+
+  /** Yerel SEO için hizmet verilen ilçeler.
+   *  Sıralama, talep yoğunluğuna göredir; her birinin kendi sayfası vardır
+   *  (bkz. src/content/regions.ts). */
   serviceAreas: [
-    "Beykoz",
-    "Sarıyer",
-    "Çekmeköy",
-    "Ümraniye",
-    "Kartal",
-    "Büyükçekmece",
-    "Silivri",
-    "Şile",
+    "Antakya",
+    "Defne",
+    "İskenderun",
+    "Arsuz",
+    "Belen",
+    "Samandağ",
+    "Kırıkhan",
+    "Reyhanlı",
+    "Dörtyol",
+    "Payas",
+    "Erzin",
+    "Altınözü",
   ],
 
   openingHours: "Pazartesi – Cumartesi, 09.00 – 18.00",
@@ -70,6 +79,7 @@ export const site = {
 export const navigation = [
   { href: "/hizmetler/", label: "Hizmetler" },
   { href: "/projeler/", label: "Projeler" },
+  { href: "/bolgeler/", label: "Bölgeler" },
   { href: "/surec/", label: "Süreç" },
   { href: "/hakkimizda/", label: "Stüdyo" },
   { href: "/iletisim/", label: "İletişim" },

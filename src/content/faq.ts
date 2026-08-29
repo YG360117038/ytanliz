@@ -32,7 +32,22 @@ export const faqs: FaqItem[] = [
   {
     question: "Hangi bölgelerde çalışıyorsunuz?",
     answer:
-      "Ağırlıklı olarak İstanbul ve yakın çevresinde çalışıyoruz. Şehir dışı projeleri, saha ziyaretlerinin sıklığını baştan planlayabildiğimiz ölçekten itibaren değerlendiriyoruz.",
+      "Hatay genelinde çalışıyoruz: Antakya, Defne, İskenderun, Arsuz, Belen, Samandağ, Kırıkhan, Reyhanlı, Dörtyol, Payas, Erzin ve Altınözü. Her ilçenin toprağı ve iklimi farklı çözüm gerektirdiği için bölge bazlı çalışma notlarımızı ayrı sayfalarda paylaşıyoruz. İl dışı projeleri, saha ziyaretlerinin sıklığını baştan planlayabildiğimiz ölçekten itibaren değerlendiriyoruz.",
+  },
+  {
+    question: "Hatay ikliminde hangi bitkiler tutunuyor?",
+    answer:
+      "Bölgenin doğal maki örtüsü bize hazır bir liste veriyor: defne, mersin, keçiboynuzu, sakız, zakkum, yabani zeytin ve kermes meşesi. Bunlar Hatay'ın sıcak yazına ve ılıman kışına zaten uyumludur, bu yüzden hem az su ister hem az bakım. Avlu geleneğinden gelen turunç, nar, yenidünya ve yasemin ise hem gölge hem koku sağlar. Bölgeye yabancı, yoğun su isteyen türleri baştan önermiyoruz.",
+  },
+  {
+    question: "Denize yakın bahçelerde bitkiler neden kuruyor?",
+    answer:
+      "Sebep genellikle sulama eksikliği değil, tuzdur. İskenderun, Arsuz ve Samandağ kıyı hattında deniz rüzgârı tuz serpintisi taşır; tuz hem yaprağı yakar hem toprakta birikir. Çözüm iki adımlıdır: paleti tuza dayanıklı türlerden kurmak ve sulamada ara ara fazladan su vererek kök bölgesindeki tuzu yıkamak. Damlama sulamada tuz birikimi özellikle hızlıdır.",
+  },
+  {
+    question: "Yeniden yapım sürecindeki site ve konutlarda çalışıyor musunuz?",
+    answer:
+      "Evet. Yeni teslim edilen konut ve sitelerin ortak alan peyzajı şu anda en çok çalıştığımız iş tiplerinden biri. Bu projelerde iki nokta öne çıkıyor: inşaat sırasında sıkışan zeminin açılması ve altyapının (drenaj, sulama) peyzajdan önce doğru kurulması. İkisi atlandığında bahçe ilk yıl iyi görünür, üçüncü yıl elden gider.",
   },
   {
     question: "Bahçemi siz yapmadınız; bakımını üstlenir misiniz?",
