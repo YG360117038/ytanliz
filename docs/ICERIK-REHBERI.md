@@ -1,6 +1,6 @@
 # İçerik Doldurma Rehberi
 
-Sitedeki tüm metinler **tek bir klasörden** yönetilir: `src/content/`.
+Sitedeki tüm metinler **tek bir klasörden** yönetilir: `tools/content/`.
 Sayfa dosyalarına dokunmadan içeriği buradan değiştirebilirsiniz.
 
 Aşağıdaki listede ⚠️ ile işaretli her şey **örnek veridir ve yayına almadan
@@ -10,7 +10,7 @@ Aşağıdaki listede ⚠️ ile işaretli her şey **örnek veridir ve yayına a
 
 ## 1. Zorunlu değişiklikler (yayın öncesi)
 
-### `src/content/site.ts`
+### `tools/content/site.ts`
 
 | Alan | Şu an | Ne yapılmalı |
 |---|---|---|
@@ -24,7 +24,7 @@ Aşağıdaki listede ⚠️ ile işaretli her şey **örnek veridir ve yayına a
 | `stats` | 16 yıl / 240+ proje / 2 yıl / 9 kişi | ⚠️ **Doğrulanabilir** rakamlar yazın. Abartılmış rakam, ilk görüşmede güveni yok eder. |
 | `social` | Boş linkler | Gerçek hesaplar. Hesap yoksa satırı silin. |
 
-### `src/content/projects.ts`
+### `tools/content/projects.ts`
 ⚠️ Beş proje de örnektir. Gerçek projelerle değiştirin. Her proje için gereken:
 konum, yıl, künye (alan/süre/kapsam), **kısıt → karar → sonuç** metinleri,
 malzeme listesi ve bitki paleti.
@@ -32,7 +32,7 @@ malzeme listesi ve bitki paleti.
 > Bu üçlü yapı sitenin en değerli parçasıdır. Rakiplerin çoğu galeri yayınlar;
 > vaka çalışması yayınlamak asıl ayrışma noktanızdır (bkz. BRAND.md §3).
 
-### `src/content/testimonials.ts`
+### `tools/content/testimonials.ts`
 ⚠️ Dört referans da örnektir. Gerçek müşteri görüşleriyle değiştirin ve
 **her biri için yazılı izin alın.**
 
@@ -40,44 +40,44 @@ malzeme listesi ve bitki paleti.
 ⚠️ KVKK metni örnek taslaktır ve hukuki tavsiye değildir. Yayına almadan önce
 bir hukuk danışmanına gerçek veri işleme süreçlerinize göre düzenletin.
 
-### `src/content/form.ts`
+### `tools/content/form.ts`
 ⚠️ Bütçe aralıklarını kendi fiyat seviyenize göre güncelleyin.
 
-### `src/content/media.ts`
-⚠️ Bu dosyadaki adresler, yapay zekâ ile üretilmiş **geçici** görselleri harici
-bir CDN'den çeker. Gerçek proje fotoğraflarınızı `public/images/` içine
-koyduğunuzda bu adresler kendiliğinden devre dışı kalır. Yayına almadan önce
-ya fotoğraflarınızı yerleştirin ya da bu dosyadaki `previews` nesnesini boşaltın —
-harici bir CDN'e kalıcı bağımlılık bırakmayın.
+### Görseller
+Site şu anda elle çizilmiş peyzaj illüstrasyonlarını kullanıyor. Gerçek
+fotoğraflarınızı `site/assets/images/` klasörüne doğru isimle bırakıp
+`node tools/build.mjs` çalıştırmanız yeterli — dosya adları ve önerilen
+ölçüler `site/assets/images/README.md` içinde.
 
 ---
 
 ## 2. İsteğe bağlı düzenlemeler
 
-- `src/content/services.ts` — hizmet başlıkları, kapsam maddeleri, süreler
-- `src/content/process.ts` — beş adımlı süreç ve süreleri
-- `src/content/faq.ts` — sık sorulan sorular
-- `public/images/` — fotoğraflar (bkz. `public/images/README.md`)
+- `tools/content/services.ts` — hizmet başlıkları, kapsam maddeleri, süreler
+- `tools/content/process.ts` — beş adımlı süreç ve süreleri
+- `tools/content/faq.ts` — sık sorulan sorular
+- `site/assets/images/` — fotoğraflar (bkz. `site/assets/images/README.md`)
 
 ---
 
 ## 3. Form gönderimini bağlama
 
-Site statiktir; sunucusu yoktur. Form varsayılan olarak, tüm yanıtları düzenli
-biçimde taşıyan bir **e-posta taslağı** açar — yani entegrasyon yapılmadan da
-çalışır.
+Site tamamen statiktir; sunucu tarafı kod yoktur. Form varsayılan olarak,
+doldurulan bilgileri düzenli biçimde taşıyan bir **e-posta taslağı** açar —
+yani hiçbir entegrasyon yapmadan da çalışır.
 
-Talepleri doğrudan e-postanıza düşürmek için ücretsiz bir form servisi bağlayın
-(Formspree, Web3Forms, Getform vb.):
+Talepleri doğrudan gelen kutunuza düşürmek isterseniz ücretsiz bir form
+servisi bağlayın (Formspree, Web3Forms, Getform). `site/assets/script.js`
+dosyasında `form.addEventListener("submit"` ile başlayan bölümü bulun ve
+`window.location.href = "mailto:..."` satırını şununla değiştirin:
 
-```bash
-# .env.local dosyası oluşturun
-NEXT_PUBLIC_FORM_ENDPOINT=https://formspree.io/f/XXXXXXX
+```js
+fetch("https://formspree.io/f/XXXXXXX", {
+  method: "POST",
+  headers: { "Content-Type": "application/json", Accept: "application/json" },
+  body: JSON.stringify({ summary: body }),
+});
 ```
-
-Ardından `npm run build` çalıştırın. Form artık doğrudan POST edecektir.
-
----
 
 ## 4. Metin yazarken üç kural (BRAND.md §4)
 
@@ -96,9 +96,8 @@ Ardından `npm run build` çalıştırın. Form artık doğrudan POST edecektir.
 - [ ] Projeler gerçek işlerle değiştirildi
 - [ ] Referanslar gerçek ve yazılı izinli
 - [ ] KVKK metni hukuk danışmanından geçti
-- [ ] Fotoğraflar `public/images/` içine kondu
-- [ ] `src/content/media.ts` içindeki geçici CDN adresleri kaldırıldı
+- [ ] Fotoğraflar `site/assets/images/` içine kondu
 - [ ] Form endpoint'i bağlandı ve test gönderimi yapıldı
-- [ ] `npm run build` hatasız çalışıyor
+- [ ] `node tools/build.mjs` hatasız çalışıyor
 - [ ] Google Search Console'a `sitemap.xml` gönderildi
 - [ ] Google İşletme Profili açıldı (yerel aramanın en kritik adımı)

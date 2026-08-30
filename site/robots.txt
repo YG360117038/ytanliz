@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /gizlilik/
+
+Sitemap: https://www.guvenpeyzaj.com/sitemap.xml

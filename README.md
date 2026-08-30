@@ -1,27 +1,128 @@
-# Güven Peyzaj — Kurumsal Web Sitesi
+# Güven Peyzaj — Hatay Peyzaj Mimarlığı Stüdyosu
 
-Peyzaj mimarlığı ve uygulama stüdyosu için premium konumlandırmalı,
-tamamen statik üretilen kurumsal web sitesi.
+Düz HTML web sitesi. **Derleme aracı, çerçeve ve bağımlılık yoktur.**
+`site/` klasöründeki dosyaları olduğu gibi hostinginize yükleyebilir,
+herhangi bir metin editörüyle açıp düzenleyebilirsiniz.
 
 **Slogan:** *Zamanla güzelleşen bahçeler.*
 
 ---
 
-## Hızlı başlangıç
+## Yayına alma
+
+`site/` klasörünün **içeriğini** sunucunuza kopyalayın:
+
+- **cPanel / paylaşımlı hosting:** `site/` içindekileri `public_html` klasörüne yükleyin
+- **Netlify:** klasörü sürükleyip bırakın (yayın klasörü `site`)
+- **Vercel / Cloudflare Pages:** depoyu bağlayın, çıktı dizini `site`
+
+Başka hiçbir işlem gerekmez — PHP, veritabanı veya Node.js kurulumu istemez.
+
+## Yerel önizleme
+
+Sayfalar varlıklara kök yolla bağlanır (`/assets/style.css`). Bu, hostingde
+doğru çalışan biçimdir; ancak dosyayı çift tıklayıp açtığınızda tarayıcı
+kök yolu bulamaz. Yerelde görmek için küçük sunucuyu çalıştırın:
 
 ```bash
-npm install
-npm run dev      # http://localhost:3000
-npm run build    # statik çıktı: out/
+node tools/serve.mjs      # → http://localhost:4173
 ```
 
-`npm run build` sonunda oluşan **`out/` klasörü saf HTML/CSS/JS'tir.**
-Node.js gerektirmez; olduğu gibi herhangi bir hostinge yüklenebilir:
+Node.js kurulu değilse Python da yeterlidir:
 
-- **cPanel / paylaşımlı hosting:** `out/` içeriğini `public_html`e kopyalayın
-- **Netlify:** build komutu `npm run build`, yayın klasörü `out`
-- **Vercel:** depoyu bağlamanız yeterli
-- **GitHub Pages:** `out/` klasörünü yayınlayın
+```bash
+cd site && python3 -m http.server 4173
+```
+
+---
+
+## Klasör yapısı
+
+```
+site/                     ← YAYINLANACAK KLASÖR
+├── index.html            Ana sayfa
+├── hizmetler/            Hizmet listesi + 8 detay sayfası
+├── projeler/             Proje listesi + 5 vaka çalışması
+├── bolgeler/             Bölge listesi + 9 ilçe sayfası
+├── surec/  hakkimizda/  iletisim/  gizlilik/
+├── 404.html  sitemap.xml  robots.txt
+└── assets/
+    ├── style.css         Tüm stiller (elle yazılmış, yorumlu)
+    ├── script.js         Menü, form, filtre, animasyon
+    ├── fonts.css + fonts/  Yerel fontlar (Google'a bağlı değil)
+    ├── scenes/           9 peyzaj illüstrasyonu (SVG)
+    └── images/           Gerçek fotoğraflarınız buraya
+
+tools/                    ← İSTEĞE BAĞLI yardımcılar
+├── build.mjs             Sayfaları yeniden üretir
+├── serve.mjs             Yerel önizleme sunucusu
+└── content/              Metinler (başlık, hizmet, proje, bölge…)
+
+docs/                     Marka platformu ve rehberler
+```
+
+---
+
+## İçeriği değiştirmenin iki yolu
+
+### 1. Doğrudan HTML'i düzenleyin
+
+`site/` içindeki dosyalar sıradan HTML'dir. Bir telefon numarasını,
+bir başlığı ya da bir paragrafı değiştirmek için dosyayı açıp yazmanız
+yeterli. Hiçbir komut çalıştırmanız gerekmez.
+
+### 2. Toplu değişiklik için üreticiyi kullanın
+
+Menüye yeni bir bağlantı eklemek ya da telefon numarasını değiştirmek gibi
+**her sayfada tekrarlanan** bir düzenlemede 31 dosyayı elle güncellemek
+yorucudur. Bu durumda metni `tools/content/` içinde bir kez değiştirip
+sayfaları yeniden üretin:
+
+```bash
+node tools/build.mjs
+```
+
+| Dosya | İçerik |
+|---|---|
+| `tools/content/site.ts` | İletişim, adres, hizmet bölgeleri, menü |
+| `tools/content/services.ts` | 8 hizmet |
+| `tools/content/projects.ts` | 5 proje / vaka çalışması |
+| `tools/content/regions.ts` | 9 ilçe sayfası |
+| `tools/content/process.ts` | Beş adımlı süreç |
+| `tools/content/testimonials.ts` | Müşteri görüşleri |
+| `tools/content/faq.ts` | Sık sorulan sorular |
+| `tools/content/form.ts` | Form seçenekleri ve bütçe aralıkları |
+
+> Üretici, `site/` içindeki sayfaları **tamamen yeniden yazar.** HTML'i elle
+> düzenlediyseniz ve sonra üreticiyi çalıştırırsanız, elle yaptığınız
+> değişiklikler kaybolur. İkisini karıştırmayın: ya HTML'i düzenleyin,
+> ya içerik dosyalarını.
+
+---
+
+## Görseller
+
+Site şu anda **elle çizilmiş 9 peyzaj illüstrasyonu** kullanıyor
+(`site/assets/scenes/`). Bunlar geçici değil, tasarımın parçasıdır —
+fotoğraf yokken sayfa boş kalmaz.
+
+Gerçek fotoğraflarınızı `site/assets/images/` klasörüne doğru isimle
+bırakıp `node tools/build.mjs` çalıştırdığınızda site otomatik olarak
+fotoğrafları kullanır. Dosya adları ve önerilen ölçüler:
+[`site/assets/images/README.md`](site/assets/images/README.md)
+
+---
+
+## Form
+
+Sunucu tarafı kod yoktur. Form, doldurulan bilgileri düzenli biçimde
+taşıyan bir **e-posta taslağı** açar. Talepleri doğrudan bir gelen kutusuna
+düşürmek isterseniz ücretsiz bir form servisi (Formspree, Web3Forms)
+bağlayabilirsiniz — `site/assets/script.js` içindeki `form.addEventListener("submit"…)`
+bölümünü değiştirmek yeterlidir.
+
+JavaScript kapalıyken de form görünür ve okunur kalır; adımlara bölünme ve
+alan bazlı doğrulama JavaScript ile devreye giren iyileştirmelerdir.
 
 ---
 
@@ -29,125 +130,39 @@ Node.js gerektirmez; olduğu gibi herhangi bir hostinge yüklenebilir:
 
 | Dosya | İçerik |
 |---|---|
-| [`docs/BRAND.md`](docs/BRAND.md) | **Marka platformu.** Konumlandırma, ton, renk, tipografi, fotoğraf yönü, CTA dili. Her tasarım ve metin kararının dayanağı. |
-| [`docs/ICERIK-REHBERI.md`](docs/ICERIK-REHBERI.md) | Yayın öncesi değiştirilmesi gereken tüm örnek veriler ve kontrol listesi. |
-| [`public/images/README.md`](public/images/README.md) | Gereken fotoğrafların listesi, ölçüleri ve çekim yönü. |
+| [`docs/BRAND.md`](docs/BRAND.md) | **Marka platformu.** Konumlandırma, ton, renk, tipografi, fotoğraf yönü, CTA dili. Her tasarım kararının dayanağı. |
+| [`docs/ICERIK-REHBERI.md`](docs/ICERIK-REHBERI.md) | Yayın öncesi değiştirilmesi gereken örnek veriler ve kontrol listesi. |
+| [`docs/UI-DENETIMI.md`](docs/UI-DENETIMI.md) | Erişilebilirlik denetimi: kontrast ölçümleri, form ve odak düzeltmeleri. |
+| [`docs/RAKIP-ANALIZI.md`](docs/RAKIP-ANALIZI.md) | Rakip incelemesi; neyin alındığı ve neyin bilinçli reddedildiği. |
 
-> ⚠️ **Site şu anda örnek içerikle doludur.** Telefon, adres, projeler ve
-> referanslar gerçek değildir. Yayına almadan önce `docs/ICERIK-REHBERI.md`
-> dosyasındaki kontrol listesini uygulayın.
-
----
-
-## İçerik nasıl değiştirilir
-
-Tüm metinler `src/content/` altındadır; sayfa dosyalarına dokunmaya gerek yoktur.
-
-```
-src/content/
-├── site.ts          # İletişim, adres, hizmet bölgeleri, kanıt rakamları, menü
-├── services.ts      # Hizmetler (detay sayfaları otomatik üretilir)
-├── projects.ts      # Projeler / vaka çalışmaları
-├── process.ts       # Beş adımlı çalışma süreci
-├── testimonials.ts  # Müşteri görüşleri
-├── faq.ts           # Sık sorulan sorular
-└── form.ts          # Form seçenekleri ve bütçe aralıkları
-```
-
-Bir hizmet veya proje eklemek için ilgili dizinin sonuna yeni bir nesne
-eklemeniz yeterlidir — sayfası, menü bağlantısı ve sitemap kaydı otomatik oluşur.
+> ⚠️ **Site örnek içerikle doludur.** Telefon, adres, projeler ve referanslar
+> gerçek değildir. Yayına almadan önce `docs/ICERIK-REHBERI.md` dosyasındaki
+> kontrol listesini uygulayın.
 
 ---
 
-## Görseller — üç katmanlı sistem
+## Teknik notlar
 
-Site hiçbir koşulda boş görsel alanı göstermez. Her kare için sırayla şunlar denenir:
-
-1. **`public/images/` içindeki yerel dosya** — nihai hedef, en hızlısı.
-2. **Geçici önizleme** (`src/content/media.ts`) — yapay zekâ ile üretilmiş,
-   harici bir CDN'den gelen görseller. ⚠️ Kalıcı çözüm değildir.
-3. **Çizilmiş peyzaj sahnesi** (`src/components/ui/garden-scene.tsx`) —
-   marka paletinde, elle kurgulanmış SVG illüstrasyon.
-
-İllüstrasyon her zaman arka planda çizilir; fotoğraf onun üstüne biner ve
-yüklendiğinde yumuşakça belirir. Böylece görsel yüklenemezse ziyaretçi kırık
-ikon değil, tasarlanmış bir sahne görür ve sayfada kayma olmaz.
-
-Fotoğrafı doğru isimle `public/images/` içine bırakmak yeterlidir; kodda
-değişiklik gerekmez. Liste ve ölçüler için `public/images/README.md`.
-
-### Çizilmiş sahneler hakkında
-
-Dokuz sahne varyantı vardır (`hero`, `terrace`, `rooftop`, `pool`, `grove`,
-`courtyard`, `material`, `evening`, `studio`). İki tasarım kuralına göre kurulurlar:
-
-- **Az ama güçlü form.** Sahneler çoğunlukla ~400 piksellik kartlarda görünür;
-  ince detay o ölçekte kaybolur. Her sahne birkaç büyük siluet üzerine kurulur.
-- **Her varyanta ayrı günün saati.** Hepsi aynı koyulukta olursa ızgarada
-  ayırt edilemezler. Terasta altın saat, çatıda mavi saat, koruda sabah pusu,
-  avluda gölge — böylece her kart kendi değer aralığına sahip olur.
-
----
-
-## Form gönderimi
-
-Statik sitede sunucu yoktur. Form varsayılan olarak yanıtları düzenli biçimde
-taşıyan bir e-posta taslağı açar, yani **entegrasyon olmadan da çalışır.**
-
-Talepleri doğrudan almak için bir form servisi bağlayın:
-
-```bash
-# .env.local
-NEXT_PUBLIC_FORM_ENDPOINT=https://formspree.io/f/XXXXXXX
-```
-
----
-
-## Teknik yapı
-
-- **Next.js 16** (App Router) — `output: "export"` ile statik HTML üretimi
-- **Tailwind CSS v4** — tasarım token'ları `src/app/globals.css` içindeki `@theme` bloğunda
-- **TypeScript**
-- Harici UI kütüphanesi yok; ikonlar satır içi SVG
-
-### Kayda değer kararlar
-
-- **Türkçe font desteği:** Playfair Display ve Inter, `latin-ext` alt kümesiyle
-  yüklenir. Bu alt küme olmadan `ğ ü ş ı İ ö ç` bozuk render olur.
-- **Görsel çözümleme sunucuda:** `src/lib/assets.ts` `node:fs` kullanır ve
-  yalnızca sunucu bileşenlerinden çağrılır. Filtrelenebilir proje galerisi bir
-  istemci bileşeni olduğundan, görsel yolları ona **prop olarak** geçirilir —
-  aksi hâlde `node:fs` istemci paketine sızar ve build kırılır.
-- **SSS için `<details>`:** Akordeon yerel HTML ile çalışır; JavaScript
-  gerektirmez ve ekran okuyucularda doğru davranır.
-- **Erişilebilirlik:** İçeriğe atlama bağlantısı, görünür odak halkaları,
-  `aria-current`, `prefers-reduced-motion` desteği.
-
-### Sayfa yapısı
-
-```
-/                                  Ana sayfa
-/hizmetler/                        Hizmet listesi
-/hizmetler/[slug]/                 6 hizmet detay sayfası
-/projeler/                         Filtrelenebilir proje galerisi
-/projeler/[slug]/                  5 vaka çalışması
-/surec/                            Çalışma süreci
-/hakkimizda/                       Stüdyo
-/iletisim/                         Çok adımlı danışmanlık formu
-/gizlilik/                         KVKK aydınlatma metni
-/sitemap.xml, /robots.txt          Otomatik üretilir
-```
-
----
+- **Yerel fontlar.** Playfair Display ve Inter site içinde barındırılır;
+  Google Fonts'a bağımlılık yoktur. Hem daha hızlı hem de ziyaretçinin IP
+  adresi üçüncü tarafa gitmez (KVKK).
+- **Türkçe karakterler.** Fontların yalnızca `latin` ve `latin-ext` alt
+  kümeleri alınmıştır; ğ ü ş ı İ ö ç eksiksiz görünür.
+- **JavaScript'siz çalışır.** Animasyonlu içerik varsayılan olarak
+  görünürdür; gizleme kuralı yalnızca JavaScript varken devreye girer.
+  Arama motoru botları ve JS kapalı tarayıcılar tüm içeriği görür.
+- **Erişilebilirlik.** Kontrast oranları WCAG AA ölçülerek seçildi,
+  odak halkaları görünür, form hataları alanın yanında ve odak taşınıyor,
+  `prefers-reduced-motion` destekleniyor.
 
 ## SEO
 
 - Sayfa bazlı Türkçe başlık ve açıklamalar
-- `LandscapingBusiness` ve `FAQPage` JSON-LD yapısal verisi
-- Kırıntı navigasyonu için `BreadcrumbList`
-- Otomatik `sitemap.xml` ve `robots.txt`
-- Açık Grafik (Open Graph) ve Twitter kart etiketleri
+- `LandscapingBusiness` yapısal verisi: Antakya koordinatı, 80 km hizmet yarıçapı
+- Her ilçe sayfasında `AdministrativeArea` hedefli `Service` şeması
+- `FAQPage` ve `BreadcrumbList` şemaları
+- `sitemap.xml` ve `robots.txt`
 
-**Yayın sonrası ilk iki iş:** Search Console'a sitemap göndermek ve
-Google İşletme Profili açmak. Yerel aramada bu ikisinin getirisi,
+**Yayın sonrası ilk iki iş:** Google İşletme Profili açmak (Antakya adresiyle)
+ve Search Console'a sitemap göndermek. Yerel aramada bu ikisinin getirisi,
 site içi tüm optimizasyonların toplamından yüksektir.
