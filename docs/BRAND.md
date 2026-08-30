@@ -20,20 +20,46 @@ güven iddia edilmez, kanıtlanır. Sitedeki her bölüm bir kanıt taşımak zo
 
 ## 2. Konumlandırma
 
-**Kategori kaydırması:** "bahçe düzenleme firması" → **peyzaj mimarlığı ve uygulama stüdyosu**
+İşletme **iki kol** yürütür ve bu, markanın en güçlü kozudur:
 
-Bu ayrım fiyatı meşrulaştıran şeydir. Bahçıvan saat satar, stüdyo **proje** satar.
+| Kol | Ne satar | Müşteri niyeti |
+|---|---|---|
+| **Fidanlık** | Ağaç ve bitki | Hızlı karar. Ölçü, fiyat, stok arar. |
+| **Peyzaj mimarlığı** | Proje ve uygulama | Uzun karar. Güven, portfolyo, süreç arar. |
+
+**Kategori kaydırması:** "bahçe düzenleme firması" → **kendi ağacını yetiştiren
+peyzaj mimarlığı stüdyosu**
 
 **Konumlandırma cümlesi**
 
-> Villa, müstakil konut ve butik ticari alan sahipleri için;
-> projeyi çizen ekibin aynı zamanda uyguladığı ve yıllarca yaşattığı
-> peyzaj mimarlığı stüdyosu.
+> Hatay'da fidanlığında ağaç yetiştiren ve peyzaj mimarıyla bahçe kurgulayan
+> stüdyo. Ağacı kendimiz yetiştirdiğimiz için projede yazan tür sahaya
+> aynen gider.
+
+### İki kolun birbirini güçlendirdiği nokta
+
+Bu birleşim, ne saf fidanlığın ne de saf peyzaj bürosunun söyleyebileceği
+bir cümleyi mümkün kılar:
+
+> **"Projede yazan tür dikilir"** taahhüdünü, ağacı kendi yetiştiren firma
+> verebilir. Dışarıdan tedarik eden firma "bulunamadı, muadili dikildi"
+> demek zorunda kalır.
+
+Sektörün en yaygın şikâyeti tam olarak budur. Fidanlık, peyzaj kolunun en
+güçlü kanıtıdır — dekoratif bir ek değil.
+
+### İki koldan hangisine hitap ediliyor, karıştırılmaz
+
+Fidan alan kişiye portfolyo ve süreç anlatmak, bahçe yaptıracak kişiye
+saksı hacmi göstermek kadar yanlıştır. Ana sayfa bu yüzden en üstte
+**net bir çatalla** başlar: *"Ağaç almak istiyorum"* / *"Bahçemi
+tasarlatmak istiyorum"*.
 
 **Üç ayrışma direği**
 
 | Direk | Anlamı | Sitedeki karşılığı |
 |---|---|---|
+| **Kendi ağacımızı yetiştiririz** | Projede yazan tür sahaya aynen gider; muadil dikilmez. | Fidanlık kataloğu, ana sayfa çatalı |
 | **Tek elden sorumluluk** | Tasarım, uygulama ve bakım aynı ekipte. Taşeron zinciri yok. | Süreç bölümü, "Tek Ekip" vurgusu |
 | **Zamanla olgunlaşan tasarım** | Teslim günü değil, 3. yıl fotoğrafı asıl vaattir. | Vaka çalışmalarında "bugün" karesi |
 | **Yazılı ve ölçülebilir** | Bitki listesi, malzeme, garanti ve bakım takvimi yazılıdır. | Proje künyesi, bakım sözleşmesi |

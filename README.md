@@ -1,10 +1,15 @@
-# Güven Peyzaj — Hatay Peyzaj Mimarlığı Stüdyosu
+# Güven Peyzaj — Hatay Fidanlık ve Peyzaj Mimarlığı
 
 Düz HTML web sitesi. **Derleme aracı, çerçeve ve bağımlılık yoktur.**
 `site/` klasöründeki dosyaları olduğu gibi hostinginize yükleyebilir,
 herhangi bir metin editörüyle açıp düzenleyebilirsiniz.
 
 **Slogan:** *Zamanla güzelleşen bahçeler.*
+
+İki kollu bir iş: **fidanlıkta ağaç yetiştirilip satılıyor**, **peyzaj
+mimarıyla bahçe tasarlanıp uygulanıyor.** Site bu ikisini gizlemez — ana
+sayfa net bir çatalla başlar, çünkü iki müşteri farklı şey arar: fidan
+alan ölçü ve fiyat, bahçe yaptıran güven ve portfolyo.
 
 ---
 
@@ -41,6 +46,7 @@ cd site && python3 -m http.server 4173
 ```
 site/                     ← YAYINLANACAK KLASÖR
 ├── index.html            Ana sayfa
+├── agaclar/              Fidanlık kataloğu + 14 tür sayfası
 ├── hizmetler/            Hizmet listesi + 8 detay sayfası
 ├── projeler/             Proje listesi + 5 vaka çalışması
 ├── bolgeler/             Bölge listesi + 9 ilçe sayfası
@@ -85,6 +91,7 @@ node tools/build.mjs
 | Dosya | İçerik |
 |---|---|
 | `tools/content/site.ts` | İletişim, adres, hizmet bölgeleri, menü |
+| `tools/content/trees.ts` | Fidanlık kataloğu — 14 tür |
 | `tools/content/services.ts` | 8 hizmet |
 | `tools/content/projects.ts` | 5 proje / vaka çalışması |
 | `tools/content/regions.ts` | 9 ilçe sayfası |
@@ -143,11 +150,14 @@ alan bazlı doğrulama JavaScript ile devreye giren iyileştirmelerdir.
 
 ## Teknik notlar
 
-- **Yerel fontlar.** Playfair Display ve Inter site içinde barındırılır;
+- **Tasarım dili.** Yuvarlatılmış kartlar, kenardan içeri çekilmiş bloklar,
+  yüzen koyu başlık şeridi, iki tonlu başlıklar (koyu + soluk yarı) ve canlı
+  yeşil aksan. Renkler WCAG AA ölçülerek seçildi.
+- **Yerel fontlar.** Plus Jakarta Sans site içinde barındırılır;
   Google Fonts'a bağımlılık yoktur. Hem daha hızlı hem de ziyaretçinin IP
   adresi üçüncü tarafa gitmez (KVKK).
-- **Türkçe karakterler.** Fontların yalnızca `latin` ve `latin-ext` alt
-  kümeleri alınmıştır; ğ ü ş ı İ ö ç eksiksiz görünür.
+- **Türkçe karakterler.** Fontun yalnızca `latin` ve `latin-ext` alt kümeleri
+  alınmıştır (292 KB); ğ ü ş ı İ ö ç eksiksiz görünür.
 - **JavaScript'siz çalışır.** Animasyonlu içerik varsayılan olarak
   görünürdür; gizleme kuralı yalnızca JavaScript varken devreye girer.
   Arama motoru botları ve JS kapalı tarayıcılar tüm içeriği görür.

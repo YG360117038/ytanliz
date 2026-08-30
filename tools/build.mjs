@@ -46,6 +46,7 @@ async function loadContent() {
     ...(await load("testimonials.ts")),
     ...(await load("faq.ts")),
     ...(await load("form.ts")),
+    ...(await load("trees.ts")),
   };
   fs.rmSync(tmp, { recursive: true, force: true });
   return content;
@@ -53,7 +54,8 @@ async function loadContent() {
 
 const C = await loadContent();
 const { site, navigation, primaryCta, services, projects, categories, regions,
-        processSteps, testimonials, faqs, projectTypes, budgetRanges, timelines } = C;
+        processSteps, testimonials, faqs, projectTypes, budgetRanges, timelines,
+        trees, treeCategories, branches } = C;
 
 /* ---------- yardımcılar ---------- */
 const esc = (s) =>
@@ -86,6 +88,69 @@ const write = (rel, html) => {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, html.replace(/\n{3,}/g, "\n\n"), "utf8");
 };
+
+/* Ağaç boy ölçek diyagramı.
+
+   Fidan alan kişinin gerçekten merak ettiği şey "bu ağaç ne kadar
+   büyür"dür — ve metre olarak yazmak bunu anlatmaz. 1,75 metrelik bir
+   insan silüetinin yanına ölçekli çizilen ağaç, sayının yapamadığını
+   tek bakışta yapar. Bu yüzden diyagram dekoratif değil, kataloğun
+   asıl bilgi taşıyıcısıdır. */
+function scaleDiagram(tree) {
+  const PERSON = 1.75;
+  const maxH = Math.max(tree.matureHeight, PERSON) * 1.12;
+  const W = 420, H = 260, GROUND = H - 26;
+  const px = (m) => (m / maxH) * (GROUND - 16);
+
+  const th = px(tree.matureHeight);
+  const tw = px(tree.matureSpread) * 0.85;
+  const ph = px(PERSON);
+  const treeX = 285, personX = 92;
+
+  // Dikey formlar dar ve sivri, gölge ağaçları geniş taçlı çizilir.
+  const narrow = tree.matureSpread / tree.matureHeight < 0.4;
+  const trunkH = narrow ? th * 0.12 : th * 0.38;
+  const canopy = narrow
+    ? `<path d="M${treeX} ${GROUND - th}
+         C ${treeX - tw / 2} ${GROUND - th * 0.66}, ${treeX - tw / 2} ${GROUND - th * 0.2}, ${treeX} ${GROUND - trunkH}
+         C ${treeX + tw / 2} ${GROUND - th * 0.2}, ${treeX + tw / 2} ${GROUND - th * 0.66}, ${treeX} ${GROUND - th} Z"
+         fill="currentColor" opacity="0.85"/>`
+    : `<ellipse cx="${treeX}" cy="${GROUND - trunkH - (th - trunkH) * 0.52}"
+         rx="${tw / 2}" ry="${(th - trunkH) * 0.54}" fill="currentColor" opacity="0.85"/>
+       <ellipse cx="${treeX - tw * 0.24}" cy="${GROUND - trunkH - (th - trunkH) * 0.34}"
+         rx="${tw * 0.3}" ry="${(th - trunkH) * 0.3}" fill="currentColor" opacity="0.85"/>
+       <ellipse cx="${treeX + tw * 0.25}" cy="${GROUND - trunkH - (th - trunkH) * 0.36}"
+         rx="${tw * 0.28}" ry="${(th - trunkH) * 0.28}" fill="currentColor" opacity="0.85"/>`;
+
+  return `<svg class="scale-diagram" viewBox="0 0 ${W} ${H}" role="img"
+     aria-label="${esc(tree.name)} olgun boyu yaklaşık ${tree.matureHeight} metre; 1,75 metrelik bir insana göre ölçekli çizim">
+  <line x1="0" y1="${GROUND}" x2="${W}" y2="${GROUND}" class="ground"/>
+
+  <!-- ölçü çizgisi -->
+  <line x1="${treeX + tw / 2 + 26}" y1="${GROUND}" x2="${treeX + tw / 2 + 26}" y2="${GROUND - th}" class="measure"/>
+  <line x1="${treeX + tw / 2 + 20}" y1="${GROUND - th}" x2="${treeX + tw / 2 + 32}" y2="${GROUND - th}" class="measure"/>
+  <text x="${treeX + tw / 2 + 38}" y="${GROUND - th + 5}" class="measure-label">${tree.matureHeight} m</text>
+
+  <!-- insan silüeti, 1,75 m -->
+  <g class="person">
+    <circle cx="${personX}" cy="${GROUND - ph + ph * 0.09}" r="${ph * 0.075}"/>
+    <path d="M${personX} ${GROUND - ph + ph * 0.18}
+             L${personX} ${GROUND - ph * 0.42}
+             M${personX - ph * 0.11} ${GROUND - ph * 0.72} L${personX + ph * 0.11} ${GROUND - ph * 0.72}
+             M${personX} ${GROUND - ph * 0.42} L${personX - ph * 0.1} ${GROUND}
+             M${personX} ${GROUND - ph * 0.42} L${personX + ph * 0.1} ${GROUND}"/>
+  </g>
+  <text x="${personX}" y="${GROUND + 18}" class="person-label">1,75 m</text>
+
+  <!-- ağaç -->
+  <g class="tree">
+    <rect x="${treeX - Math.max(2.5, tw * 0.035)}" y="${GROUND - trunkH}"
+          width="${Math.max(5, tw * 0.07)}" height="${trunkH}" class="trunk"/>
+    ${canopy}
+  </g>
+  <text x="${treeX}" y="${GROUND + 18}" class="person-label">olgun boy</text>
+</svg>`;
+}
 
 /* ---------- ortak parçalar ---------- */
 function head({ title, description, canonical, jsonld = [] }) {
@@ -122,27 +187,40 @@ function header(active, overlay) {
     return `        <a href="${item.href}"${on ? ' aria-current="page"' : ""}>${esc(item.label)}</a>`;
   };
   return `<header class="site-header" data-overlay="${overlay}" data-solid="${overlay ? "false" : "true"}">
-  <div class="wrap site-header__inner">
-    <a class="logo" href="/" aria-label="${esc(site.name)} — ana sayfa">
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-        <path d="M12 22C12 22 12 14.5 12 11C12 6 16.5 2.5 21 2C21 2 21.5 9 17.5 12.5C15 14.7 12 15 12 15" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M12 22C12 22 12 17.5 10.5 15C8.5 11.5 4 11 3 11C3 11 3.5 16.5 7 18.5C9 19.6 12 19.5 12 19.5" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" opacity="0.55"/>
-      </svg>
-      <span class="logo__name">Güven<span class="logo__sub">Peyzaj</span></span>
-    </a>
-
-    <nav class="site-nav" aria-label="Ana menü">
-${navigation.map(link).join("\n")}
-    </nav>
-
-    <div style="display:flex;align-items:center;gap:0.75rem">
-      <a class="header-cta" href="${primaryCta.href}">${esc(primaryCta.labelShort)}</a>
-      <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobil-menu">
-        <span class="visually-hidden">Menüyü aç</span>
-        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true">
-          <path d="M4 8h16"/><path d="M4 16h16"/>
+  <div class="wrap">
+    <div class="site-header__inner">
+      <a class="logo" href="/" aria-label="${esc(site.name)} — ana sayfa">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M12 22C12 22 12 14.5 12 11C12 6 16.5 2.5 21 2C21 2 21.5 9 17.5 12.5C15 14.7 12 15 12 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M12 22C12 22 12 17.5 10.5 15C8.5 11.5 4 11 3 11C3 11 3.5 16.5 7 18.5C9 19.6 12 19.5 12 19.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.6"/>
         </svg>
-      </button>
+        <span class="logo__name">Güven<span class="logo__sub">Peyzaj</span></span>
+      </a>
+
+      <nav class="site-nav" aria-label="Ana menü">
+${navigation.map(link).join("\n")}
+      </nav>
+
+      <div style="display:flex;align-items:center;gap:.5rem">
+        <a class="header-call" href="tel:${site.phoneHref}">
+          <span class="header-call__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.79 19.79 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.9.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>
+            </svg>
+          </span>
+          <span class="header-call__text">
+            <span class="header-call__label">Hemen arayın</span>
+            <span class="header-call__num">${esc(site.phone)}</span>
+          </span>
+        </a>
+        <a class="header-cta" href="${primaryCta.href}">${esc(primaryCta.labelShort)}</a>
+        <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobil-menu">
+          <span class="visually-hidden">Menüyü aç</span>
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 8h16"/><path d="M4 16h16"/>
+          </svg>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -150,27 +228,28 @@ ${navigation.map(link).join("\n")}
     <nav aria-label="Mobil menü">
 ${navigation.map((i) => `      <a class="mobile-menu__link" href="${i.href}">${esc(i.label)}</a>`).join("\n")}
     </nav>
-    <div style="padding-bottom:3rem">
-      <a class="btn btn--primary" style="width:100%" href="${primaryCta.href}">${esc(primaryCta.label)}</a>
-      <p style="margin-top:1.25rem;text-align:center"><a href="tel:${site.phoneHref}">${esc(site.phone)}</a></p>
-    </div>
+    <a class="btn btn--primary" style="margin-top:1.25rem" href="${primaryCta.href}">${esc(primaryCta.label)}</a>
+    <a class="btn btn--outline" style="margin-top:.6rem" href="tel:${site.phoneHref}">${esc(site.phone)}</a>
   </div>
 </header>`;
 }
 
 function ctaBand() {
-  return `<section class="cta-band" data-tone="dark">
-  <div class="cta-band__scene"><img src="${photoOr("evening", "aksam")}" alt="" loading="lazy"></div>
-  <div class="cta-band__veil"></div>
-  <div class="wrap wrap--narrow cta-band__inner">
-    <p class="eyebrow">Sonraki adım</p>
-    <h2 class="cta-band__title">Bahçenizi konuşarak başlayalım</h2>
-    <p>İlk görüşmede araziyi birlikte geziyor, nasıl kullanmak istediğinizi
-      dinliyoruz. Görüşmenin sonunda elinizde tahmini değil, gerçekçi bir
-      bütçe aralığı oluyor.</p>
-    <div class="cta-band__actions">
-      <a class="btn btn--light" href="${primaryCta.href}">${esc(primaryCta.label)}</a>
-      <a class="btn btn--ghost" href="tel:${site.phoneHref}">${esc(site.phone)}</a>
+  return `<section class="cta-band">
+  <div class="wrap">
+    <div class="cta-band__card" data-tone="dark">
+      <div class="cta-band__scene"><img src="${photoOr("evening", "aksam")}" alt="" loading="lazy"></div>
+      <div class="cta-band__veil"></div>
+      <div class="cta-band__inner">
+        <p class="eyebrow">Sonraki adım</p>
+        <h2 class="cta-band__title">Ağaç mı alacaksınız, <span class="soft">bahçe mi yaptıracaksınız?</span></h2>
+        <p>İkisi için de aynı numarayı arayın. Fidan soruyorsanız stok ve fiyatı hemen
+          söyleriz; bahçe için araziyi birlikte gezip gerçekçi bir bütçe aralığı veririz.</p>
+        <div class="cta-band__actions">
+          <a class="btn btn--primary" href="${primaryCta.href}">${esc(primaryCta.label)}</a>
+          <a class="btn btn--ghost" href="tel:${site.phoneHref}">${esc(site.phone)}</a>
+        </div>
+      </div>
     </div>
   </div>
 </section>`;
@@ -178,45 +257,50 @@ function ctaBand() {
 
 function footer() {
   const year = new Date().getFullYear();
-  return `<footer class="site-footer" data-tone="dark">
+  const hours = [
+    ["Pazartesi – Cuma", "08.30 – 18.30"],
+    ["Cumartesi", "09.00 – 17.00"],
+    ["Pazar", "Kapalı"],
+  ];
+  return `<footer class="site-footer">
   <div class="wrap">
     <div class="footer-grid">
       <div>
-        <span class="logo" style="color:var(--sand-100)">
+        <span class="logo">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <path d="M12 22C12 22 12 14.5 12 11C12 6 16.5 2.5 21 2C21 2 21.5 9 17.5 12.5C15 14.7 12 15 12 15" stroke="currentColor" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M12 22C12 22 12 14.5 12 11C12 6 16.5 2.5 21 2C21 2 21.5 9 17.5 12.5C15 14.7 12 15 12 15" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span class="logo__name">Güven<span class="logo__sub">Peyzaj</span></span>
         </span>
-        <p style="margin-top:1.5rem;max-width:20rem;font-size:0.9375rem;color:var(--sage-300)">${esc(site.shortDescription)}</p>
+        <p style="margin-top:1.25rem;max-width:22rem;font-size:.9375rem;color:var(--ink-soft)">${esc(site.shortDescription)}</p>
         <p class="footer-tagline">${esc(site.tagline)}</p>
+        <div class="social">
+${Object.entries(site.social).map(([k, v]) => `          <a href="${v}" target="_blank" rel="noopener noreferrer">${k}</a>`).join("\n")}
+        </div>
       </div>
 
       <div>
-        <h2 class="eyebrow">Hizmetler</h2>
-        <ul>
-${services.map((s) => `          <li><a href="/hizmetler/${s.slug}/">${esc(s.title)}</a></li>`).join("\n")}
-        </ul>
-      </div>
-
-      <div>
-        <h2 class="eyebrow">Stüdyo</h2>
+        <h2>Hızlı bağlantılar</h2>
         <ul>
 ${navigation.map((i) => `          <li><a href="${i.href}">${esc(i.label)}</a></li>`).join("\n")}
         </ul>
       </div>
 
       <div>
-        <h2 class="eyebrow">İletişim</h2>
-        <address style="font-style:normal;font-size:0.9375rem;color:var(--sage-300)">
+        <h2>İletişim</h2>
+        <address style="font-style:normal;font-size:.9375rem;color:var(--ink-soft)">
           <p><a href="tel:${site.phoneHref}">${esc(site.phone)}</a></p>
-          <p style="margin-top:0.875rem"><a href="mailto:${site.email}">${esc(site.email)}</a></p>
-          <p style="margin-top:0.875rem">${esc(site.address.street)}<br>${site.address.postalCode} ${esc(site.address.district)} / ${esc(site.address.city)}</p>
-          <p style="margin-top:0.875rem;color:var(--sage-400)">${esc(site.openingHours)}</p>
+          <p style="margin-top:.7rem"><a href="mailto:${site.email}">${esc(site.email)}</a></p>
+          <p style="margin-top:.7rem">${esc(site.address.street)}<br>${site.address.postalCode} ${esc(site.address.district)} / ${esc(site.address.city)}</p>
         </address>
-        <div class="social">
-${Object.entries(site.social).map(([k, v]) => `          <a href="${v}" target="_blank" rel="noopener noreferrer">${k}</a>`).join("\n")}
-        </div>
+      </div>
+
+      <div>
+        <h2>Çalışma saatleri</h2>
+        <dl class="hours">
+${hours.map(([d, t]) => `          <div><dt>${esc(d)}</dt><dd${t === "Kapalı" ? ' class="closed"' : ""}>${esc(t)}</dd></div>`).join("\n")}
+        </dl>
+        <p class="meta" style="margin-top:1rem">Fidanlık ziyareti için önceden arayın.</p>
       </div>
     </div>
 
@@ -251,20 +335,22 @@ ${footer()}
 }
 
 function pageHero({ eyebrow, title, description, crumbs }) {
-  return `<section class="page-hero" data-tone="dark">
+  return `<section class="page-hero">
   <div class="wrap">
-    <nav class="crumbs" aria-label="Kırıntı navigasyonu">
+    <div class="page-hero__card" data-tone="dark">
+      <nav class="crumbs" aria-label="Kırıntı navigasyonu">
 ${crumbs.map((c, i) => {
   const last = i === crumbs.length - 1;
-  const sep = i > 0 ? `      <span class="sep" aria-hidden="true">/</span>\n` : "";
+  const sep = i > 0 ? `        <span aria-hidden="true">›</span>\n` : "";
   return sep + (last
-    ? `      <span aria-current="page">${esc(c.name)}</span>`
-    : `      <a href="${c.href}">${esc(c.name)}</a>`);
+    ? `        <span aria-current="page">${esc(c.name)}</span>`
+    : `        <a href="${c.href}">${esc(c.name)}</a>`);
 }).join("\n")}
-    </nav>
-    ${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ""}
-    <h1>${esc(title)}</h1>
-    ${description ? `<p class="lead">${esc(description)}</p>` : ""}
+      </nav>
+      ${eyebrow ? `<p class="eyebrow">${esc(eyebrow)}</p>` : ""}
+      <h1>${esc(title)}</h1>
+      ${description ? `<p class="lead">${esc(description)}</p>` : ""}
+    </div>
   </div>
 </section>`;
 }
@@ -311,39 +397,114 @@ const crumbList = (items) => ({
 /* ================== ANA SAYFA ================== */
 const featured = projects.filter((p) => p.featured);
 
-const home = `<section class="hero" data-tone="dark">
-  <div class="hero__scene"><img src="${photoOr("hero", "hero")}" alt="Altın saatte, teraslanmış ve olgun ağaçlarla düzenlenmiş geniş villa bahçesi"></div>
-  <div class="hero__scrim"></div>
+const heroThumbs = ["terrace", "rooftop", "pool"];
 
-  <div class="wrap hero__top">
-    <div class="hero__tag">
-      <span class="rule" aria-hidden="true"></span>
-      <p class="eyebrow">${esc(site.address.city)} · Peyzaj Mimarlığı Stüdyosu</p>
-    </div>
-  </div>
+const home = `<section class="hero">
+  <div class="wrap">
+    <div class="hero__card">
+      <div class="hero__scene"><img src="${photoOr("hero", "hero")}" alt="Altın saatte, teraslanmış ve olgun ağaçlarla düzenlenmiş geniş villa bahçesi"></div>
+      <div class="hero__scrim"></div>
 
-  <div class="wrap hero__body">
-    <h1 class="hero__title">Zamanla <em class="accent">güzelleşen</em> bahçeler.</h1>
-    <div class="hero__aside">
-      <p>Projeyi çizen ekip, sahada da aynı ekiptir. Tasarım, uygulama ve bakımı
-        tek sözleşmede birleştirir; bahçenizi teslim ettiğimiz gün değil, üçüncü
-        yılında da iyi görünecek şekilde kurgularız.</p>
-      <div class="hero__actions">
-        <a class="btn btn--light" href="${primaryCta.href}">${esc(primaryCta.labelShort)}</a>
-        <a class="btn btn--ghost" href="/projeler/">Projeler</a>
+      <div class="hero__body">
+        <span class="rating hero__rating">
+          <span class="rating__stars" aria-hidden="true">
+${[0,1,2,3,4].map(() => `            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.8.8-5 4.7 1.3 6.7L12 17.3 6 20.5l1.3-6.7-5-4.7 6.8-.8z"/></svg>`).join("\n")}
+          </span>
+          <span>${site.foundedYear}'ten beri Hatay'da · ${trees.length}+ tür fidanlık</span>
+        </span>
+
+        <h1 class="hero__title">Ağacı biz yetiştiriyoruz, <span class="soft">bahçeyi mimarımız kurar</span></h1>
+
+        <p>Fidanlığımızda yetişen ağaç, projeyi çizen mimarın sahaya götürdüğü ağaçtır.
+          &ldquo;Bulunamadı, muadili dikildi&rdquo; diye bir cümle kurmayız.</p>
+
+        <div class="hero__actions">
+          <a class="btn btn--primary" href="/agaclar/">Ağaç kataloğunu görün</a>
+          <a class="btn btn--light" href="${primaryCta.href}">${esc(primaryCta.labelShort)}</a>
+        </div>
+      </div>
+
+      <div class="hero__foot">
+        <div class="proof">
+          <span class="proof__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+          </span>
+          <span class="proof__text"><b>2 yıl bitki garantisi</b>Bakım talimatına uyulduğu sürece</span>
+        </div>
+
+        <div class="hero__thumbs">
+${heroThumbs.map((name) => {
+  const project = projects.find((p) => p.scene === name);
+  return `          <a href="/projeler/${project.slug}/" aria-label="${esc(project.title)}">
+            <img src="${sceneFor(project)}" alt="" loading="lazy">
+          </a>`;
+}).join("\n")}
+        </div>
       </div>
     </div>
   </div>
+</section>
 
-  <div class="hero__facts">
-    <div class="wrap">
-      <dl>
-        <div><dt>Kuruluş</dt><dd>${site.foundedYear}</dd></div>
-        <div><dt>Tamamlanan proje</dt><dd>240+</dd></div>
-        <div><dt>Bitki garantisi</dt><dd>2 yıl</dd></div>
-        <div><dt>Sabit ekip</dt><dd>9 kişi</dd></div>
-      </dl>
+<section class="fork">
+  <div class="wrap">
+    <p class="eyebrow fork__lead">İki iş yapıyoruz — hangisi için geldiniz?</p>
+    <div class="fork__grid">
+      <a class="fork__card fork__card--nursery" href="${branches[0].href}">
+        <div class="fork__art" aria-hidden="true">
+${scaleDiagram(trees.find((t) => t.slug === "zeytin"))}
+        </div>
+        <div class="fork__body">
+          <p class="eyebrow">${esc(branches[0].eyebrow)}</p>
+          <h2 class="fork__title">${esc(branches[0].title)}</h2>
+          <p>${esc(branches[0].body)}</p>
+          <span class="text-link"><span>${esc(branches[0].action)}</span><span class="arrow" aria-hidden="true">→</span></span>
+        </div>
+      </a>
+
+      <a class="fork__card fork__card--studio" href="${branches[1].href}">
+        <div class="fork__art" aria-hidden="true">
+          <img src="${photoOr("terrace", "yamac-villa-bahcesi")}" alt="">
+        </div>
+        <div class="fork__body">
+          <p class="eyebrow">${esc(branches[1].eyebrow)}</p>
+          <h2 class="fork__title">${esc(branches[1].title)}</h2>
+          <p>${esc(branches[1].body)}</p>
+          <span class="text-link"><span>${esc(branches[1].action)}</span><span class="arrow" aria-hidden="true">→</span></span>
+        </div>
+      </a>
     </div>
+  </div>
+</section>
+
+<section class="section section--sand">
+  <div class="wrap">
+    <div class="section-head">
+      <div class="section-head__text">
+        <p class="eyebrow">Fidanlık</p>
+        <h2 class="section-title">Kendi yetiştirdiğimiz <span class="soft">ağaçlarla</span></h2>
+      </div>
+      <p class="section-head__note">Her tür için olgun boyu 1,75 metrelik bir insana göre
+        ölçekli çizdik. Bir ağacın on yıl sonra ne kadar yer kaplayacağını metre olarak
+        okumak zordur; görmek kolaydır.</p>
+    </div>
+
+    <ul class="tree-grid tree-grid--home">
+${trees.filter((t) => ["zeytin", "defne", "servi", "nar", "keciboynuzu", "portakal"].includes(t.slug))
+  .map((t) => `      <li class="tree-card reveal">
+        <a href="/agaclar/${t.slug}/">
+          <div class="tree-card__figure">${scaleDiagram(t)}</div>
+          <div class="tree-card__body">
+            <div class="tree-card__head"><h3>${esc(t.name)}</h3><span class="meta tnum">${t.matureHeight} m</span></div>
+            <p class="botanical">${esc(t.botanical)}</p>
+            <p class="tree-card__summary">${esc(t.summary)}</p>
+          </div>
+        </a>
+      </li>`).join("\n")}
+    </ul>
+
+    <p style="margin-top:2.5rem">
+      <a class="text-link" href="/agaclar/"><span>Kataloğun tamamı — ${trees.length} tür</span><span class="arrow" aria-hidden="true">→</span></a>
+    </p>
   </div>
 </section>
 
@@ -352,7 +513,7 @@ const home = `<section class="hero" data-tone="dark">
     <div class="section-head">
       <div class="section-head__text">
         <p class="eyebrow">Hizmetler</p>
-        <h2 class="section-title">Tasarımdan bakıma,<br><em class="accent">tek sözleşme</em></h2>
+        <h2 class="section-title">Tasarımdan bakıma, <span class="soft">tek sözleşme</span></h2>
       </div>
       <p class="section-head__note">Peyzajda en sık görülen sorun tasarım ile uygulamanın
         farklı ellerde olmasıdır: çizimdeki kot tutmaz, bitki türü benzeriyle değiştirilir,
@@ -384,7 +545,7 @@ ${services.map((s, i) => `      <li class="reveal">
       </div>
       <div class="feature__panel reveal">
         <p class="eyebrow">Neden bu isim</p>
-        <h2 class="feature__title">Bir bahçe,<br><em class="accent">güven işidir</em></h2>
+        <h2 class="feature__title">Bir bahçe, <span class="soft">güven işidir</span></h2>
         <div class="feature__text">
           <p>Peyzaj, çoğu ev sahibinin hayatında yalnızca bir kez vereceği bir karardır.
             Görmediğiniz bir şeyin parasını, bitmesi aylar sürecek bir iş için, size ancak
@@ -411,7 +572,7 @@ ${services.map((s, i) => `      <li class="reveal">
     <div class="section-head">
       <div class="section-head__text">
         <p class="eyebrow">Seçili işler</p>
-        <h2 class="section-title">Proje indeksi</h2>
+        <h2 class="section-title">Seçili <span class="soft">projeler</span></h2>
       </div>
       <a class="text-link" href="/projeler/"><span>Tüm projeler (${projects.length})</span><span class="arrow" aria-hidden="true">→</span></a>
     </div>
@@ -442,7 +603,7 @@ ${featured.map((p, i) => `        <li>
       <div>
         <div class="process__sticky">
           <p class="eyebrow">Süreç</p>
-          <h2 class="section-title">Nasıl çalıştığımızı baştan bilirsiniz</h2>
+          <h2 class="section-title">Nasıl çalıştığımızı <span class="soft">baştan bilirsiniz</span></h2>
           <p class="lead">Belirsizlik, yüksek bütçeli bir işte en pahalı kalemdir. Beş adımın
             her birinin ne kadar sürdüğünü ve sonunda elinize ne geçeceğini önceden yazıyoruz.</p>
           <p style="margin-top:2.5rem">
@@ -473,7 +634,7 @@ ${processSteps.map((s) => `        <li class="step reveal">
 <section class="section section--paper">
   <div class="wrap">
     <p class="eyebrow">Referanslar</p>
-    <h2 class="section-title">Müşterilerimizin anlattığı</h2>
+    <h2 class="section-title">Müşterilerimizin <span class="soft">anlattığı</span></h2>
     <p class="lead">Aşağıdaki yorumlar övgü değil, gözlem içerir — bir bahçenin nasıl
       kurgulandığını en iyi, o bahçede yaşayan anlatır.</p>
 
@@ -493,7 +654,7 @@ ${testimonials.map((t) => `      <figure class="quote reveal">
       <div>
         <div class="process__sticky">
           <p class="eyebrow">Sık sorulanlar</p>
-          <h2 class="section-title">Merak edilenler</h2>
+          <h2 class="section-title">Sık sorulan <span class="soft">sorular</span></h2>
           <p class="lead">Fiyat sorusundan kaçmıyoruz. Bir işin bütçesini baştan konuşmak,
             ilerleyen aşamada iki tarafın da vaktini korur.</p>
         </div>
@@ -516,7 +677,7 @@ ${faqs.map((f) => `        <details>
 ${ctaBand()}`;
 
 write("index.html", page({
-  title: `${site.name} — Hatay Peyzaj Mimarlığı ve Bahçe Uygulaması`,
+  title: `${site.name} — Hatay Fidanlık ve Peyzaj Mimarlığı`,
   description: site.description,
   canonical: "/",
   overlay: true,
@@ -1130,6 +1291,174 @@ ${[["Araziyi birlikte geziyoruz", "Eğim, güneşlenme, rüzgâr ve mevcut bitki
 </section>`,
 }));
 
+
+/* ================== FİDANLIK ================== */
+const treeChip = (t) => `
+            <span class="chip">${t.facts.evergreen ? "Herdem yeşil" : "Yaprak döker"}</span>
+            <span class="chip">Su: ${t.facts.water.toLowerCase()}</span>
+            <span class="chip">${t.facts.sun}</span>`;
+
+write("agaclar/index.html", page({
+  title: "Fidanlık — Ağaç ve Bitki Kataloğu",
+  description: "Hatay ikliminde tutunan ağaç ve bitkiler; boy, saksı ölçüsü, dikim dönemi ve bakım bilgisiyle. Zeytin, defne, narenciye, servi, keçiboynuzu ve daha fazlası.",
+  canonical: "/agaclar/",
+  jsonld: [crumbList([{ name: "Ana sayfa", href: "/" }, { name: "Fidanlık", href: "/agaclar/" }])],
+  body: `${pageHero({
+    eyebrow: "Fidanlık",
+    title: "Ağacı biz yetiştiriyoruz",
+    description: "Projede yazan türün sahaya aynen gitmesinin tek yolu, o türü kendi fidanlığınızda yetiştirmektir. Aşağıdaki listede her tür için olgun boy, saksı ölçüsü, dikim dönemi ve bölgeye özgü bir uyarı bulacaksınız.",
+    crumbs: [{ name: "Ana sayfa", href: "/" }, { name: "Fidanlık", href: "/agaclar/" }],
+  })}
+
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="filters" data-filters role="group" aria-label="Türleri kategoriye göre filtrele">
+      <button class="filter" type="button" data-filter="*" aria-pressed="true">Tümü</button>
+${treeCategories.map((c) => `      <button class="filter" type="button" data-filter="${esc(c)}" aria-pressed="false">${esc(c)}</button>`).join("\n")}
+    </div>
+    <p class="meta" style="margin-top:1.75rem" data-count aria-live="polite">${trees.length} tür gösteriliyor</p>
+
+    <ul class="tree-grid">
+${trees.map((t) => `      <li class="tree-card reveal" data-category="${esc(t.category)}">
+        <a href="/agaclar/${t.slug}/">
+          <div class="tree-card__figure">${scaleDiagram(t)}</div>
+          <div class="tree-card__body">
+            <div class="tree-card__head">
+              <h2>${esc(t.name)}</h2>
+              <span class="meta tnum">${t.matureHeight} m</span>
+            </div>
+            <p class="botanical">${esc(t.botanical)}</p>
+            <p class="tree-card__summary">${esc(t.summary)}</p>
+            <div class="chips">${treeChip(t)}</div>
+            <p class="tree-card__sizes">
+              <span class="meta">${t.sizes.length} boy seçeneği</span>
+              <span class="arrow" aria-hidden="true">→</span>
+            </p>
+          </div>
+        </a>
+      </li>`).join("\n")}
+    </ul>
+
+    <p style="margin-top:3rem;max-width:44rem;font-size:0.9375rem;color:var(--ink-soft)">
+      Listede olmayan bir tür arıyorsanız arayın: fidanlıkta 60'tan fazla tür bulunuyor
+      ve sipariş üzerine tedarik de yapıyoruz. Toplu alımlarda (site, belediye, müteahhit)
+      ayrı fiyat çalışıyoruz.
+    </p>
+  </div>
+</section>
+
+${ctaBand()}`,
+}));
+
+for (const t of trees) {
+  const others = trees.filter((o) => o.slug !== t.slug && o.category === t.category).slice(0, 3);
+  const crumbs = [
+    { name: "Ana sayfa", href: "/" },
+    { name: "Fidanlık", href: "/agaclar/" },
+    { name: t.name, href: `/agaclar/${t.slug}/` },
+  ];
+  write(`agaclar/${t.slug}/index.html`, page({
+    title: `${t.name} Fidanı — ${t.botanical}`,
+    description: `${t.summary} Olgun boy ${t.matureHeight} m. Boy seçenekleri, dikim dönemi ve Hatay koşullarında bakım bilgisi.`,
+    canonical: `/agaclar/${t.slug}/`,
+    jsonld: [crumbList(crumbs), {
+      "@context": "https://schema.org", "@type": "Product",
+      name: `${t.name} (${t.botanical})`,
+      description: t.summary,
+      category: t.category,
+      brand: { "@id": `${site.url}/#studyo` },
+      url: `${site.url}/agaclar/${t.slug}/`,
+    }],
+    body: `${pageHero({
+      eyebrow: `Fidanlık · ${t.category}`,
+      title: t.name,
+      description: t.intro,
+      crumbs,
+    })}
+
+<section class="section section--paper">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="botanical botanical--lg">${esc(t.botanical)}</p>
+
+        <h2 class="section-title" style="font-size:1.875rem;margin-top:2.5rem">Boy seçenekleri</h2>
+        <table class="size-table">
+          <thead>
+            <tr><th scope="col">Ölçü</th><th scope="col">Kap / kök</th><th scope="col">Fiyat</th></tr>
+          </thead>
+          <tbody>
+${t.sizes.map((z) => `            <tr>
+              <td>${esc(z.label)}</td>
+              <td class="meta">${esc(z.pot)}</td>
+              <td class="price">${esc(z.priceBand)}</td>
+            </tr>`).join("\n")}
+          </tbody>
+        </table>
+        <p class="meta" style="margin-top:1rem">
+          Fiyat aralıkları gösterge niteliğindedir; güncel fiyat ve stok için arayın.
+        </p>
+
+        <div class="note" style="margin-top:3rem">
+          <p class="eyebrow">Dikerken dikkat</p>
+          <p>${esc(t.note)}</p>
+        </div>
+
+        <h2 class="section-title" style="font-size:1.875rem;margin-top:3.5rem">Nerede kullanılır</h2>
+        <ul class="pill-list">
+${t.usedFor.map((u) => `          <li><span class="pill pill--static">${esc(u)}</span></li>`).join("\n")}
+        </ul>
+      </div>
+
+      <aside>
+        <div class="sticky-card">
+          <div class="scale-card">
+            <h2 class="eyebrow">Olgun boyu</h2>
+            ${scaleDiagram(t)}
+            <p class="meta">Yaklaşık ${t.matureHeight} m boy, ${t.matureSpread} m taç genişliği.
+              Ulaşma süresi toprak, sulama ve budamaya göre değişir.</p>
+          </div>
+
+          <dl class="spec-list">
+            <div><dt>Güneş</dt><dd>${t.facts.sun}</dd></div>
+            <div><dt>Su ihtiyacı</dt><dd>${t.facts.water}</dd></div>
+            <div><dt>Tuza dayanım</dt><dd>${t.facts.salt}</dd></div>
+            <div><dt>Büyüme hızı</dt><dd>${t.facts.growth}</dd></div>
+            <div><dt>Yaprak</dt><dd>${t.facts.evergreen ? "Herdem yeşil" : "Kışın döker"}</dd></div>
+            <div><dt>Dikim dönemi</dt><dd>${esc(t.planting)}</dd></div>
+          </dl>
+
+          <a class="btn btn--primary" style="width:100%;margin-top:1.75rem" href="${primaryCta.href}">Stok ve fiyat için yazın</a>
+          <a class="btn btn--outline" style="width:100%;margin-top:0.75rem" href="tel:${site.phoneHref}">${esc(site.phone)}</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+</section>
+
+${others.length ? `<section class="section section--sand">
+  <div class="wrap">
+    <h2 class="section-title" style="font-size:1.875rem">Aynı gruptan diğer türler</h2>
+    <ul class="tree-grid tree-grid--compact">
+${others.map((o) => `      <li class="tree-card">
+        <a href="/agaclar/${o.slug}/">
+          <div class="tree-card__figure">${scaleDiagram(o)}</div>
+          <div class="tree-card__body">
+            <div class="tree-card__head"><h3>${esc(o.name)}</h3><span class="meta tnum">${o.matureHeight} m</span></div>
+            <p class="botanical">${esc(o.botanical)}</p>
+            <p class="tree-card__summary">${esc(o.summary)}</p>
+          </div>
+        </a>
+      </li>`).join("\n")}
+    </ul>
+    <p style="margin-top:2.5rem"><a class="text-link" href="/agaclar/"><span>Tüm kataloğu görün</span><span class="arrow" aria-hidden="true">→</span></a></p>
+  </div>
+</section>` : ""}
+
+${ctaBand()}`,
+  }));
+}
+
 /* ================== GİZLİLİK ================== */
 const privacy = [
   ["Veri sorumlusu", `Kişisel verileriniz, veri sorumlusu sıfatıyla ${site.legalName} tarafından 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında işlenmektedir.`],
@@ -1194,6 +1523,8 @@ const urls = [
   ...services.map((s) => [`/hizmetler/${s.slug}/`, "0.8"]),
   ...regions.map((r) => [`/bolgeler/${r.slug}/`, "0.8"]),
   ...projects.map((p) => [`/projeler/${p.slug}/`, "0.7"]),
+  ["/agaclar/", "0.9"],
+  ...trees.map((t) => [`/agaclar/${t.slug}/`, "0.7"]),
 ];
 
 write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>

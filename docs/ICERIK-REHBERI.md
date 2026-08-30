@@ -43,6 +43,20 @@ bir hukuk danışmanına gerçek veri işleme süreçlerinize göre düzenletin.
 ### `tools/content/form.ts`
 ⚠️ Bütçe aralıklarını kendi fiyat seviyenize göre güncelleyin.
 
+### `tools/content/trees.ts` — fidanlık kataloğu
+⚠️ **Fiyat aralıkları yer tutucudur** (₺ / ₺₺ / ₺₺₺ / ₺₺₺₺). İki seçenek:
+1. `priceBand` alanlarını gerçek fiyat aralıklarınızla değiştirin, ya da
+2. Fiyat göstermek istemiyorsanız `site/assets/style.css` içinde
+   `.size-table .price { display: none }` ekleyip tabloda yalnızca ölçü bırakın.
+
+⚠️ Boy ve saksı ölçülerini kendi stokunuza göre güncelleyin. Olgun boy
+(`matureHeight`) ölçek diyagramını doğrudan besler; yanlış değer yanlış
+çizim üretir.
+
+Yeni tür eklemek için dizinin sonuna aynı yapıda bir nesne ekleyip
+`node tools/build.mjs` çalıştırmanız yeterli — katalog sayfası, tür
+detay sayfası, sitemap kaydı ve filtre otomatik oluşur.
+
 ### Görseller
 Site şu anda elle çizilmiş peyzaj illüstrasyonlarını kullanıyor. Gerçek
 fotoğraflarınızı `site/assets/images/` klasörüne doğru isimle bırakıp
@@ -96,6 +110,7 @@ fetch("https://formspree.io/f/XXXXXXX", {
 - [ ] Projeler gerçek işlerle değiştirildi
 - [ ] Referanslar gerçek ve yazılı izinli
 - [ ] KVKK metni hukuk danışmanından geçti
+- [ ] Fidanlık fiyatları gerçek değerlerle güncellendi (`trees.ts`)
 - [ ] Fotoğraflar `site/assets/images/` içine kondu
 - [ ] Form endpoint'i bağlandı ve test gönderimi yapıldı
 - [ ] `node tools/build.mjs` hatasız çalışıyor
