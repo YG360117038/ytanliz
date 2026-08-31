@@ -95,7 +95,7 @@ export const branches = [
     href: "/agaclar/",
     eyebrow: "Fidanlık",
     title: "Ağaç almak istiyorum",
-    body: "60'tan fazla tür, boy ve saksı ölçüsüyle listelenmiş. Zeytinden defneye, narenciyeden serviye.",
+    body: "Her tür boy, saksı ölçüsü ve olgun boyuyla listelenmiş. Zeytinden defneye, narenciyeden serviye.",
     action: "Kataloğu görün",
   },
   {

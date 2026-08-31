@@ -397,7 +397,17 @@ const crumbList = (items) => ({
 /* ================== ANA SAYFA ================== */
 const featured = projects.filter((p) => p.featured);
 
-const heroThumbs = ["terrace", "rooftop", "pool"];
+/* Hero — bölgesel otorite konumlandırması.
+
+   Başlık bir iddia taşır ve altındaki kanıt şeridi o iddiayı destekler:
+   kuruluş yılı, tamamlanan proje, fidanlık genişliği, hizmet verilen
+   ilçe sayısı. Rakam olmadan iddia havada kalır. */
+const heroStats = [
+  { value: String(site.foundedYear), label: "Kuruluş" },
+  { value: "240+", label: "Tamamlanan proje" },
+  { value: String(trees.length), label: "Katalogdaki tür" },
+  { value: String(site.serviceAreas.length), label: "Hizmet ilçesi" },
+];
 
 const home = `<section class="hero">
   <div class="wrap">
@@ -410,13 +420,13 @@ const home = `<section class="hero">
           <span class="rating__stars" aria-hidden="true">
 ${[0,1,2,3,4].map(() => `            <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.9 6.3 6.8.8-5 4.7 1.3 6.7L12 17.3 6 20.5l1.3-6.7-5-4.7 6.8-.8z"/></svg>`).join("\n")}
           </span>
-          <span>${site.foundedYear}'ten beri Hatay'da · ${trees.length}+ tür fidanlık</span>
+          <span>Fidanlık ve peyzaj mimarlığı · ${esc(site.address.city)}</span>
         </span>
 
-        <h1 class="hero__title">Ağacı biz yetiştiriyoruz, <span class="soft">bahçeyi mimarımız kurar</span></h1>
+        <h1 class="hero__title">Hatay'ın peyzajını <span class="soft">kuruyoruz</span></h1>
 
-        <p>Fidanlığımızda yetişen ağaç, projeyi çizen mimarın sahaya götürdüğü ağaçtır.
-          &ldquo;Bulunamadı, muadili dikildi&rdquo; diye bir cümle kurmayız.</p>
+        <p>Fidanından projesine, uygulamasından bakımına. ${site.foundedYear}'dan bu yana
+          villa bahçesinden site ortak alanına, Hatay'ın her ilçesinde.</p>
 
         <div class="hero__actions">
           <a class="btn btn--primary" href="/agaclar/">Ağaç kataloğunu görün</a>
@@ -424,23 +434,12 @@ ${[0,1,2,3,4].map(() => `            <svg viewBox="0 0 24 24" fill="currentColor
         </div>
       </div>
 
-      <div class="hero__foot">
-        <div class="proof">
-          <span class="proof__icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
-          </span>
-          <span class="proof__text"><b>2 yıl bitki garantisi</b>Bakım talimatına uyulduğu sürece</span>
-        </div>
-
-        <div class="hero__thumbs">
-${heroThumbs.map((name) => {
-  const project = projects.find((p) => p.scene === name);
-  return `          <a href="/projeler/${project.slug}/" aria-label="${esc(project.title)}">
-            <img src="${sceneFor(project)}" alt="" loading="lazy">
-          </a>`;
-}).join("\n")}
-        </div>
-      </div>
+      <dl class="hero__stats">
+${heroStats.map((st) => `        <div>
+          <dt>${esc(st.label)}</dt>
+          <dd>${esc(st.value)}</dd>
+        </div>`).join("\n")}
+      </dl>
     </div>
   </div>
 </section>
@@ -541,7 +540,7 @@ ${services.map((s, i) => `      <li class="reveal">
   <div class="wrap">
     <div class="feature__grid">
       <div class="feature__media reveal">
-        <figure><img src="${photoOr("material", "malzeme")}" alt="Andezit taş ile ısıl işlem görmüş ahşabın birleşim detayı, aralarında ince yosun bandı" loading="lazy"></figure>
+        <figure><img src="${photoOr("grove", "fidanlik")}" alt="Kendi fidanlığımızda sıra sıra dikilmiş, olgunlaşmayı bekleyen ağaçlar ve aralarındaki yürüme yolu" loading="lazy"></figure>
       </div>
       <div class="feature__panel reveal">
         <p class="eyebrow">Neden bu isim</p>
@@ -757,11 +756,11 @@ ${s.deliverables.map((d) => `            <li><span class="dash" aria-hidden="tru
       </div>
 
       <aside>
-        <div class="sticky-card" style="background:var(--sand-200);padding:2.75rem">
+        <div class="sticky-card" style="background:var(--mint);padding:2.75rem">
           <h2 class="eyebrow">Künye</h2>
           <dl>
             <dt class="meta" style="text-transform:uppercase;letter-spacing:0.14em;font-size:0.8125rem">Tipik süre</dt>
-            <dd style="margin:0.5rem 0 0;font-family:var(--font-display);font-size:1.5rem;color:var(--forest-900)">${esc(s.duration)}</dd>
+            <dd style="margin:0.5rem 0 0;font-family:var(--font);font-size:1.5rem;color:var(--forest-900)">${esc(s.duration)}</dd>
             <dt class="meta" style="margin-top:1.75rem;padding-top:1.75rem;border-top:1px solid rgb(31 46 35 / 0.12);text-transform:uppercase;letter-spacing:0.14em;font-size:0.8125rem">Kimler için uygun</dt>
             <dd style="margin:0.75rem 0 0;color:var(--ink-soft)">${esc(s.suitedFor)}</dd>
           </dl>
@@ -845,7 +844,7 @@ for (const p of projects) {
   </figure>
 </section>
 
-<section class="page-hero" style="padding-top:4rem" data-tone="dark">
+<section class="page-hero" style="background:var(--forest-950);padding:3.5rem 0 4rem" data-tone="dark">
   <div class="wrap">
     <nav class="crumbs" aria-label="Kırıntı navigasyonu">
       <a href="/">Ana sayfa</a><span class="sep" aria-hidden="true">/</span>
@@ -876,10 +875,10 @@ ${[["Kısıt", p.challenge], ["Karar", p.solution], ["Sonuç", p.outcome]].map((
 
       <aside>
         <div class="sticky-card">
-          <div style="background:var(--sand-200);padding:2.75rem">
+          <div style="background:var(--mint);padding:2.75rem">
             <h2 class="eyebrow">Malzeme</h2>
             <ul class="materials">
-${p.materials.map((m) => `              <li style="display:flex;gap:0.875rem;padding-block:0.4rem;font-size:0.9375rem;color:var(--ink-soft)"><span class="dash" style="flex:none;width:1.25rem;height:1px;margin-top:0.7rem;background:var(--brass-500)"></span>${esc(m)}</li>`).join("\n")}
+${p.materials.map((m) => `              <li style="display:flex;gap:0.875rem;padding-block:0.4rem;font-size:0.9375rem;color:var(--ink-soft)"><span class="dash" style="flex:none;width:1.25rem;height:1px;margin-top:0.7rem;background:var(--green)"></span>${esc(m)}</li>`).join("\n")}
             </ul>
           </div>
           <div class="spec" data-tone="dark" style="margin-top:1px">
@@ -1058,7 +1057,7 @@ ${processSteps.map((s) => `      <li class="step reveal">
             <span class="step__time">${esc(s.duration)}</span>
           </div>
           <p class="step__body">${esc(s.description)}</p>
-          <p class="step__out" style="display:inline-block;margin-top:1.5rem;padding:0.75rem 1.25rem;background:var(--sand-200)"><b>Elinize geçen:</b> ${esc(s.output)}</p>
+          <p class="step__out"><b>Elinize geçen:</b> ${esc(s.output)}</p>
         </div>
       </li>`).join("\n")}
     </ol>
@@ -1131,7 +1130,7 @@ write("hakkimizda/index.html", page({
 
         <h3 class="eyebrow" style="margin-top:3rem">Çalışma ilkelerimiz</h3>
         <ul class="checklist">
-${principles.map(([t, b]) => `          <li><span class="dash" aria-hidden="true"></span><div><b style="display:block;font-family:var(--font-display);font-size:1.25rem;font-weight:400;color:var(--forest-900)">${esc(t)}</b><span style="display:block;margin-top:0.5rem;color:var(--ink-soft)">${esc(b)}</span></div></li>`).join("\n")}
+${principles.map(([t, b]) => `          <li><span class="dash" aria-hidden="true"></span><div><b style="display:block;font-family:var(--font);font-size:1.25rem;font-weight:400;color:var(--forest-900)">${esc(t)}</b><span style="display:block;margin-top:0.5rem;color:var(--ink-soft)">${esc(b)}</span></div></li>`).join("\n")}
         </ul>
       </div>
     </div>
@@ -1145,14 +1144,14 @@ ${principles.map(([t, b]) => `          <li><span class="dash" aria-hidden="true
     <p class="lead">Proje yoğunluğuna göre büyüyüp küçülen bir taşeron havuzu yerine, aynı işi
       yıllardır birlikte yapan sabit bir ekip çalıştırıyoruz.</p>
 
-    <dl class="tiles" style="margin-top:4rem;grid-template-columns:repeat(4,1fr);background:rgb(232 227 217 / 0.15)">
+    <dl class="tiles tiles--four">
 ${team.map(([role, count, body]) => `      <div class="tile reveal" style="background:var(--forest-900)">
-        <dt><span style="display:block;font-family:var(--font-display);font-size:1.875rem;color:var(--brass-400)">${esc(count)}</span><span class="label" style="display:block;margin-top:0.75rem;font-size:1.125rem;color:var(--sand-100)">${esc(role)}</span></dt>
-        <dd style="color:var(--sage-300)">${esc(body)}</dd>
+        <dt><span style="display:block;font-family:var(--font);font-size:1.875rem;white-space:nowrap;color:var(--green-soft)">${esc(count)}</span><span class="label" style="display:block;margin-top:0.75rem;font-size:1.125rem;color:#fff">${esc(role)}</span></dt>
+        <dd style="color:rgb(255 255 255 / .72)">${esc(body)}</dd>
       </div>`).join("\n")}
     </dl>
 
-    <p style="margin-top:3rem;max-width:44rem;font-size:0.9375rem;color:var(--sage-400)">
+    <p style="margin-top:3rem;max-width:44rem;font-size:0.9375rem;color:rgb(255 255 255 / .6)">
       Hizmet bölgelerimiz: ${site.serviceAreas.join(", ")} ve çevresi. İl dışı projeleri,
       saha ziyaretlerinin sıklığını baştan planlayabildiğimiz ölçekten itibaren değerlendiriyoruz.
     </p>
@@ -1277,7 +1276,7 @@ ${[["Araziyi birlikte geziyoruz", "Eğim, güneşlenme, rüzgâr ve mevcut bitki
           <div style="margin-top:3rem;padding-top:2.5rem;border-top:1px solid rgb(31 46 35 / 0.12)">
             <h3 class="eyebrow">Doğrudan ulaşın</h3>
             <address style="font-style:normal">
-              <p><a href="tel:${site.phoneHref}" style="font-family:var(--font-display);font-size:1.5rem;color:var(--forest-900)">${esc(site.phone)}</a></p>
+              <p><a href="tel:${site.phoneHref}" style="font-family:var(--font);font-size:1.5rem;color:var(--forest-900)">${esc(site.phone)}</a></p>
               <p style="margin-top:0.875rem"><a href="mailto:${site.email}" style="color:var(--ink-soft)">${esc(site.email)}</a></p>
               <p style="margin-top:0.875rem;color:var(--ink-soft)">${esc(site.address.street)}<br>${site.address.postalCode} ${esc(site.address.district)} / ${esc(site.address.city)}</p>
               <p class="meta" style="margin-top:0.875rem">${esc(site.openingHours)}</p>
@@ -1340,8 +1339,8 @@ ${trees.map((t) => `      <li class="tree-card reveal" data-category="${esc(t.ca
     </ul>
 
     <p style="margin-top:3rem;max-width:44rem;font-size:0.9375rem;color:var(--ink-soft)">
-      Listede olmayan bir tür arıyorsanız arayın: fidanlıkta 60'tan fazla tür bulunuyor
-      ve sipariş üzerine tedarik de yapıyoruz. Toplu alımlarda (site, belediye, müteahhit)
+      Listede olmayan bir tür arıyorsanız arayın: fidanlıkta katalog dışı türler de
+      bulunuyor, sipariş üzerine tedarik ve yetiştirme yapıyoruz. Toplu alımlarda (site, belediye, müteahhit)
       ayrı fiyat çalışıyoruz.
     </p>
   </div>
