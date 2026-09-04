@@ -24,7 +24,7 @@ export const processSteps: ProcessStep[] = [
     title: "Etüt ve Konsept",
     duration: "2–3 hafta",
     description:
-      "Araziyi ölçüyor, kot ve drenaj analizini çıkarıyoruz. Ardından iki farklı kurgu sunuyoruz — birini seçmeniz için değil, tercihlerinizi netleştirmek için. Bu aşamada karar vermek ucuzdur; uygulamada değiştirmek pahalıdır.",
+      "Araziyi ölçüyor, kot ve drenaj analizini çıkarıyoruz. Ardından iki farklı kurgu sunuyoruz. Birini seçmeniz için değil, tercihlerinizi netleştirmek için. Bu aşamada karar vermek ucuzdur; uygulamada değiştirmek pahalıdır.",
     output: "Rölöve, iki konsept alternatifi ve bitki yaklaşımı",
   },
   {
@@ -32,7 +32,7 @@ export const processSteps: ProcessStep[] = [
     title: "Uygulama Projesi",
     duration: "2–3 hafta",
     description:
-      "Seçilen kurguyu uygulanabilir belgeye çeviriyoruz: ölçekli paftalar, sert zemin detayları, sulama ve aydınlatma projesi, tür bazında bitki listesi. Metraj ve bütçe tablosu kalem kalem açılır — sürpriz kalem çıkmaz.",
+      "Seçilen kurguyu uygulanabilir belgeye çeviriyoruz: ölçekli paftalar, sert zemin detayları, sulama ve aydınlatma projesi, tür bazında bitki listesi. Metraj ve bütçe tablosu kalem kalem açılır. Sürpriz kalem çıkmaz.",
     output: "Tam proje seti, metraj ve kalem bazında bütçe",
   },
   {

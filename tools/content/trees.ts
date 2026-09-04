@@ -73,7 +73,7 @@ export const trees: Tree[] = [
     category: "Gölge ağacı",
     summary: "Gümüş yapraklı, kuraklığa dayanıklı; yaşlandıkça değerlenen tek ağaç.",
     intro:
-      "Zeytin, bahçede zamanla değeri artan nadir ağaçlardan biridir: gövdesi yaşlandıkça karakter kazanır ve olgun bir zeytin, satın alınabilecek en güçlü peyzaj öğesidir. Kuraklığa dayanıklıdır, ama kök boğazında duran suya dayanmaz — Hatay'da kaybedilen zeytinlerin çoğu susuzluktan değil, fazla sudan gider.",
+      "Zeytin, bahçede zamanla değeri artan nadir ağaçlardan biridir: gövdesi yaşlandıkça karakter kazanır ve olgun bir zeytin, satın alınabilecek en güçlü peyzaj öğesidir. Kuraklığa dayanıklıdır, ama kök boğazında duran suya dayanmaz. Hatay'da kaybedilen zeytinlerin çoğu susuzluktan değil, fazla sudan gider.",
     sizes: [
       { label: "Boy 150–200 cm", pot: "35 lt saksı", priceBand: "₺₺" },
       { label: "Gövde çevresi 20–30 cm", pot: "Torbalı kök", priceBand: "₺₺₺" },
@@ -94,7 +94,7 @@ export const trees: Tree[] = [
     category: "Çalı ve örtücü",
     summary: "Hatay'ın simge bitkisi; kokulu, budamaya elverişli, her mevsim yeşil.",
     intro:
-      "Defne bu toprakların bitkisidir — Hatay'ın doğal maki örtüsünün ana türlerinden biri ve ilçelerden birine adını veren ağaç. Budamayı çok iyi kaldırır: serbest bırakılırsa 8 metreye çıkan bir ağaç, düzenli budamayla 1,5 metrelik sıkı bir çit olur. Yaprağı mutfakta kullanılır.",
+      "Defne bu toprakların bitkisidir: Hatay'ın doğal maki örtüsünün ana türlerinden biri ve ilçelerden birine adını veren ağaç. Budamayı çok iyi kaldırır: serbest bırakılırsa 8 metreye çıkan bir ağaç, düzenli budamayla 1,5 metrelik sıkı bir çit olur. Yaprağı mutfakta kullanılır.",
     sizes: [
       { label: "Boy 60–80 cm", pot: "10 lt saksı", priceBand: "₺" },
       { label: "Boy 120–150 cm", pot: "25 lt saksı", priceBand: "₺₺" },
@@ -238,7 +238,7 @@ export const trees: Tree[] = [
     category: "Gölge ağacı",
     summary: "Hızlı büyüyen, geniş gölgeli klasik avlu ağacı.",
     intro:
-      "Dut, gölgeye en hızlı ulaşan ağaçlardan biridir ve Anadolu avlusunun geleneksel gölge ağacıdır. Yaprağını kışın döktüğü için yazın gölge, kışın güneş verir — bu, Akdeniz ikliminde tam olarak istenen davranıştır.",
+      "Dut, gölgeye en hızlı ulaşan ağaçlardan biridir ve Anadolu avlusunun geleneksel gölge ağacıdır. Yaprağını kışın döktüğü için yazın gölge, kışın güneş verir. Akdeniz ikliminde tam olarak istenen davranış budur.",
     sizes: [
       { label: "Gövde çevresi 8–10 cm", pot: "Torbalı kök", priceBand: "₺₺" },
       { label: "Gövde çevresi 14–16 cm", pot: "Torbalı kök", priceBand: "₺₺₺" },
@@ -259,7 +259,7 @@ export const trees: Tree[] = [
     category: "Gölge ağacı",
     summary: "Susuz yaşayan, tuza dayanan yerli maki ağacı; kıyının en dayanıklısı.",
     intro:
-      "Keçiboynuzu, bölgenin doğal maki örtüsünün ağaç boyutundaki üyesidir. Tuz serpintisine ve kuraklığa aynı anda dayanan az sayıda türden biri — İskenderun ve Samandağ kıyı hattında, başka ağaçların tutunamadığı yerlerde çalışır. Yavaş büyür ama neredeyse hiç bakım istemez.",
+      "Keçiboynuzu, bölgenin doğal maki örtüsünün ağaç boyutundaki üyesidir. Tuz serpintisine ve kuraklığa aynı anda dayanan az sayıda türden biridir. İskenderun ve Samandağ kıyı hattında, başka ağaçların tutunamadığı yerlerde çalışır. Yavaş büyür ama neredeyse hiç bakım istemez.",
     sizes: [
       { label: "Boy 100–150 cm", pot: "25 lt saksı", priceBand: "₺₺" },
       { label: "Boy 200–250 cm", pot: "50 lt saksı", priceBand: "₺₺₺" },
@@ -287,7 +287,7 @@ export const trees: Tree[] = [
     matureHeight: 20,
     matureSpread: 4,
     facts: { sun: "Tam güneş", water: "Orta", salt: "Yüksek", growth: "Hızlı", evergreen: true },
-    planting: "İlkbahar sonu — sıcak toprak ister",
+    planting: "İlkbahar sonu, sıcak toprak ister",
     note:
       "Kuru yaprakların düzenli temizlenmesi gerekir; bırakılan etek hem yangın riski hem de kemirgen barınağı oluşturur.",
     usedFor: ["Kıyı bahçesi", "Havuz çevresi", "Giriş aksı", "Otel ve tesis"],
@@ -309,7 +309,7 @@ export const trees: Tree[] = [
     facts: { sun: "Tam güneş", water: "Az", salt: "Yüksek", growth: "Hızlı", evergreen: true },
     planting: "Sonbahar veya ilkbahar",
     note:
-      "Bitkinin tüm kısımları zehirlidir. Çocuk oyun alanlarına ve hayvan barınaklarına yakın dikilmemeli — bu, satın alırken bilinmesi gereken en önemli özelliğidir.",
+      "Bitkinin tüm kısımları zehirlidir. Çocuk oyun alanlarına ve hayvan barınaklarına yakın dikilmemeli. Satın alırken bilinmesi gereken en önemli özelliği budur.",
     usedFor: ["Perde ve sınır", "Kıyı bahçesi", "Yol kenarı", "Az bakımlı alanlar"],
   },
   {
@@ -339,7 +339,7 @@ export const trees: Tree[] = [
     category: "Çalı ve örtücü",
     summary: "Duvar ve pergolayı kaplayan, yaz boyu yoğun renk veren tırmanıcı.",
     intro:
-      "Begonvil, Akdeniz bahçesine rengi getiren bitkidir. Duvar, pergola ve cephe boyunca hızla yayılır; sıcağı ve kuraklığı sever. Renk verdiği kısımlar aslında çiçek değil, brakte denen renkli yapraklardır — bu yüzden renk aylarca kalır.",
+      "Begonvil, Akdeniz bahçesine rengi getiren bitkidir. Duvar, pergola ve cephe boyunca hızla yayılır; sıcağı ve kuraklığı sever. Renk verdiği kısımlar aslında çiçek değil, brakte denen renkli yapraklardır. Renk bu yüzden aylarca kalır.",
     sizes: [
       { label: "Boy 80–120 cm, herekli", pot: "15 lt saksı", priceBand: "₺₺" },
       { label: "Boy 200 cm+, kafesli", pot: "35 lt saksı", priceBand: "₺₺₺" },
@@ -349,7 +349,7 @@ export const trees: Tree[] = [
     facts: { sun: "Tam güneş", water: "Az", salt: "Yüksek", growth: "Hızlı", evergreen: true },
     planting: "İlkbahar",
     note:
-      "Fazla su ve fazla gübre yaprak yapar, renk yapmaz. Çiçeklenme için bilinçli olarak az sulanmalıdır — bu, en sık yapılan bakım hatasıdır.",
+      "Fazla su ve fazla gübre yaprak yapar, renk yapmaz. Çiçeklenme için bilinçli olarak az sulanmalıdır. En sık yapılan bakım hatası budur.",
     usedFor: ["Pergola ve kameriye", "Sağır duvar", "Cephe", "Teras"],
   },
 ];

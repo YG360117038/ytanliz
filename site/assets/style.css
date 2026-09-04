@@ -45,7 +45,10 @@
 
   --danger: #a33526;
 
+  /* Üç rol, üç yüz. Gövde nötr kalır ki başlık konuşabilsin. */
   --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", "Iowan Old Style", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --wrap: 1320px;
   --wrap-narrow: 760px;
@@ -84,7 +87,16 @@ body {
 img, svg { display: block; max-width: 100%; }
 img { height: auto; }
 
-h1, h2, h3, h4 { margin: 0; font-weight: 800; letter-spacing: -0.03em; line-height: 1.08; text-wrap: balance; }
+h1, h2, h3, h4 {
+  margin: 0; font-family: var(--font-display); font-weight: 700;
+  letter-spacing: -0.015em; line-height: 1.06; text-wrap: balance;
+}
+/* Kart ve satır başlıkları küçük boyda; serif orada okunurluğu düşürüyor,
+   gövde ailesinde kalırlar. */
+.card__head h2, .card__head h3, .tree-card__head h2, .tree-card__head h3,
+.row__title, .step__title, .fork__title, .footer h2, .footer h3 {
+  font-family: var(--font); font-weight: 700; letter-spacing: -0.02em;
+}
 p { margin: 0; text-wrap: pretty; }
 ul, ol { margin: 0; padding: 0; list-style: none; }
 a { color: inherit; text-decoration: none; }
@@ -110,9 +122,40 @@ address, .wrap-anywhere { overflow-wrap: anywhere; }
 
 /* Beliren içerik. Gizleme kuralı .js sınıfına bağlıdır: JavaScript
    çalışmazsa (hata, bot, engelleme) içerik gizli kalmaz. */
-.js .reveal { opacity: 0; transform: translateY(22px); transition: opacity .8s var(--ease), transform .8s var(--ease); }
+/* Giriş, içeriğin ne olduğuna göre değişir. Her bölümün aynı şekilde
+   aşağıdan yukarı kayması hareketi anlamsız bir alışkanlığa çeviriyordu:
+   ekranda bir şeyin değiştiğini söylüyor ama ne değiştiğini söylemiyor.
+
+   Gizleme kuralı .js sınıfına bağlıdır: JavaScript çalışmazsa (hata, bot,
+   engelleme) içerik gizli kalmaz. */
+.js .reveal {
+  opacity: 0;
+  transition: opacity .7s var(--ease), transform .7s var(--ease);
+}
 .js .reveal[data-visible="true"] { opacity: 1; transform: none; }
-@media print { .js .reveal { opacity: 1; transform: none; } }
+
+/* Kart ve kutular hafifçe büyüyerek gelir: bir nesne yaklaşıyor */
+.js .tree-card.reveal, .js .card.reveal, .js .quote.reveal,
+.js .tile.reveal, .js .fork__card.reveal { transform: scale(.975); }
+
+/* Sıralı adımlar okuma yönünde gelir: bir süreç ilerliyor.
+   clip-path ile kırpmak denendi ve bırakıldı: sıfır genişliğe kırpılan
+   öğe IntersectionObserver'ı tetiklemiyor, adımlar hiç görünmüyordu. */
+.js .step.reveal { transform: translateX(-22px); }
+
+/* Büyük görsel aşağıdan doğrulur, çünkü bir manzara yükselir */
+.js .feature__media.reveal { transform: translateY(28px); }
+.js .feature__panel.reveal { transform: translateY(14px); }
+
+/* Geri kalan her şey yerinde belirir */
+.js .reveal:not(.tree-card):not(.card):not(.quote):not(.tile):not(.fork__card):not(.step):not(.feature__media):not(.feature__panel) {
+  transform: translateY(14px);
+}
+
+/* Kendini çizen ayraç: bölüm sınırı soldan sağa uzanır */
+.rule { height: 1px; border: 0; margin: 0; background: var(--line); }
+.js .rule { transform: scaleX(0); transform-origin: left center; transition: transform 1.1s var(--ease); }
+.js .rule[data-visible="true"] { transform: scaleX(1); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
@@ -166,12 +209,23 @@ address, .wrap-anywhere { overflow-wrap: anywhere; }
 .accent { font-style: normal; color: var(--green-ink); }
 [data-tone="dark"] .accent { color: var(--green-soft); }
 
-.num { font-size: 0.8125rem; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--green-ink); }
+.num { font-size: 0.8125rem; font-weight: 600; font-variant-numeric: tabular-nums; color: var(--green-ink); }
 [data-tone="dark"] .num { color: var(--green-soft); }
 
 .meta { font-size: 0.875rem; color: var(--muted); }
 [data-tone="dark"] .meta { color: rgb(255 255 255 / 0.6); }
 .tnum { font-variant-numeric: tabular-nums; }
+
+/* Ölçüler mono ile dizilir: metre, metrekare, kot farkı ve süre sütun
+   hâlinde hizalandığında sabit genişlik gerekir. */
+.hero__stats dd, .facts dd, .tile dt span:first-child,
+.size-table td, .num, .row__aside, .tree-card__head .meta {
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+.hero__stats dt, .facts dt, .size-table th {
+  font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.02em;
+}
 
 /* ---------- 5. Düğmeler ve rozetler ---------- */
 .btn {
@@ -269,20 +323,67 @@ address, .wrap-anywhere { overflow-wrap: anywhere; }
 /* ---------- 7. Hero ----------
    Kenarlardan içeri çekilmiş, yuvarlatılmış tam görsel kart.
    Başlık bir iddia taşır; alt şeritteki rakamlar o iddiayı destekler. */
-.hero { padding: calc(var(--header-h) + .25rem) 0 0; background: var(--paper-tint); }
+.hero { background: var(--paper-tint); }
+
+/* Kaydırma mesafesi: yapışkan sahne bu yükseklik boyunca sürülür.
+   Yalnızca .hero[data-scrub="on"] durumunda uzar; JavaScript yoksa,
+   hareket azaltılmışsa ya da ekran darsa hero tek ekranlık kalır. */
+.hero__track { padding: calc(var(--header-h) + .25rem) 0 0; }
+.hero[data-scrub="on"] .hero__track { height: 260vh; padding-top: 0; }
+.hero[data-scrub="on"] .hero__stage {
+  position: sticky; top: 0; height: 100svh;
+  padding-top: calc(var(--header-h) + .25rem);
+  display: flex; align-items: stretch;
+}
+.hero[data-scrub="on"] .hero__stage > .wrap { display: flex; }
+
 .hero__card {
   position: relative; overflow: hidden; border-radius: var(--r-lg);
   min-height: min(52rem, calc(100svh - var(--header-h) - 1.5rem));
+  flex: 1;
   display: flex; flex-direction: column; justify-content: flex-end;
   background: var(--forest-950);
 }
+.hero[data-scrub="on"] .hero__card { min-height: 0; margin-bottom: 1.25rem; }
 .hero__scene { position: absolute; inset: 0; }
-.hero__scene img { width: 100%; height: 100%; object-fit: cover; }
+.hero__scene img, .hero__scene .hero-scene { width: 100%; height: 100%; object-fit: cover; }
+
+/* ---- Sahne katmanları ----
+   --k1..--k5 JavaScript tarafından yazılır. Hiç yazılmazsa hepsi 1'dir
+   ve sahne son karede, yani olgun bahçede durur. */
+.hero-scene { --k1: 0; --k2: 1; --k3: 1; --k4: 1; --k5: 1; }
+.hero-scene .hs-raw    { opacity: calc(1 - var(--k2)); }
+.hero-scene .hs-built  { opacity: var(--k2); }
+.hero-scene .hs-wall   { opacity: clamp(0, calc((var(--k2) - var(--d, 0)) * 3), 1);
+  transform: scaleY(clamp(.02, calc((var(--k2) - var(--d, 0)) * 1.6), 1));
+  transform-box: fill-box; transform-origin: bottom center; }
+.hero-scene .hs-steps  { opacity: var(--k3); stroke-dasharray: 300; stroke-dashoffset: calc(300 - 300 * var(--k3)); }
+.hero-scene .hs-person { opacity: calc(.85 * var(--k2)); }
+.hero-scene .hs-tree   { opacity: clamp(0, calc((var(--k4) - var(--d, 0)) * 4), 1);
+  transform: scale(clamp(.10, calc((var(--k4) - var(--d, 0)) * 1.35), 1));
+  transform-box: fill-box; transform-origin: bottom center; }
+.hero-scene .hs-tufts  { opacity: var(--k4); }
+.hero-scene .hs-gold   { opacity: var(--k5); }
+.hero-scene .hs-sun    { transform: translateY(calc(70px - 70px * var(--k5))); opacity: calc(.30 + .70 * var(--k5)); }
+
+/* Duraklar: uzun bir plato, kısa girişler. Bir kaydırma savurmasında
+   yazının doğup kaybolmaması için (skill'in 11. yasası). */
+.hero__bands { position: relative; margin-top: 1.5rem; min-height: 4.2rem; }
+.hero__band {
+  margin: 0; max-width: 34rem; font-size: 1.0625rem; color: rgb(255 255 255 / .82);
+}
+.hero[data-scrub="on"] .hero__band {
+  position: absolute; inset: 0 auto auto 0;
+  opacity: var(--o, 0); transform: translateY(calc(10px - 10px * var(--o, 0)));
+  transition: opacity .25s linear, transform .25s linear;
+}
+.hero[data-scrub="on"] .hero__lead { display: none; }
+.hero:not([data-scrub="on"]) .hero__bands { display: none; }
 .hero__scrim {
   position: absolute; inset: 0;
   background:
-    linear-gradient(to right, rgb(10 22 15 / .94) 0%, rgb(10 22 15 / .8) 40%, rgb(10 22 15 / .3) 76%, rgb(10 22 15 / .12) 100%),
-    linear-gradient(to top, rgb(10 22 15 / .8) 0%, rgb(10 22 15 / .1) 42%);
+    linear-gradient(to right, rgb(10 22 15 / .92) 0%, rgb(10 22 15 / .74) 36%, rgb(10 22 15 / .20) 70%, rgb(10 22 15 / 0) 100%),
+    linear-gradient(to top, rgb(10 22 15 / .42) 0%, rgb(10 22 15 / 0) 34%);
 }
 .hero__body { position: relative; z-index: 2; padding: 3.5rem 3.5rem 2.5rem; max-width: 52rem; }
 .hero__rating { margin-bottom: 1.75rem; color: #fff; }
@@ -291,7 +392,7 @@ address, .wrap-anywhere { overflow-wrap: anywhere; }
   line-height: .98; letter-spacing: -.04em; color: #fff;
 }
 .hero__title .soft { color: var(--green-soft); }
-.hero__body > p { margin-top: 1.75rem; max-width: 36rem; font-size: 1.125rem; color: rgb(255 255 255 / .82); }
+.hero__lead { margin-top: 1.75rem; max-width: 36rem; font-size: 1.125rem; color: rgb(255 255 255 / .82); }
 .hero__actions { display: flex; flex-wrap: wrap; gap: .875rem; margin-top: 2.5rem; }
 
 /* Kurumsal kanıt şeridi — kartın alt kenarına oturur */
@@ -305,7 +406,7 @@ address, .wrap-anywhere { overflow-wrap: anywhere; }
 .hero__stats > div:first-child { border-left: 0; }
 .hero__stats dt { font-size: .75rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: rgb(255 255 255 / .55); }
 .hero__stats dd {
-  margin: .3rem 0 0; font-size: clamp(1.6rem, 2.6vw, 2.4rem); font-weight: 800;
+  margin: .3rem 0 0; font-size: clamp(1.6rem, 2.6vw, 2.4rem); font-weight: 600;
   letter-spacing: -.03em; color: #fff; font-variant-numeric: tabular-nums;
 }
 
@@ -529,10 +630,10 @@ p.step__out { display: inline-block; margin-top: 1.5rem; padding: .75rem 1.25rem
 .scale-diagram { width: 100%; height: auto; color: var(--green-dark); }
 .scale-diagram .ground { stroke: rgb(22 33 26 / .2); stroke-width: 1; }
 .scale-diagram .measure { stroke: var(--green); stroke-width: 1; stroke-dasharray: 3 3; }
-.scale-diagram .measure-label { fill: var(--green-ink); font-family: var(--font); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.scale-diagram .measure-label { fill: var(--green-ink); font-family: var(--font-mono); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
 .scale-diagram .person { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
 .scale-diagram .person circle { fill: none; }
-.scale-diagram .person-label { fill: var(--muted); font-family: var(--font); font-size: 10px; font-weight: 600; text-anchor: middle; letter-spacing: .05em; text-transform: uppercase; }
+.scale-diagram .person-label { fill: var(--muted); font-family: var(--font-mono); font-size: 10px; font-weight: 600; text-anchor: middle; letter-spacing: .05em; text-transform: uppercase; }
 .scale-diagram .trunk { fill: #6b4f35; }
 [data-tone="dark"] .scale-diagram, .fork__card--studio .scale-diagram { color: var(--green-soft); }
 [data-tone="dark"] .scale-diagram .ground { stroke: rgb(255 255 255 / .2); }
@@ -563,7 +664,7 @@ p.step__out { display: inline-block; margin-top: 1.5rem; padding: .75rem 1.25rem
 .tree-card:hover .arrow { background: var(--green); color: #fff; }
 
 .size-table { width: 100%; margin-top: 1.25rem; border-collapse: collapse; }
-.size-table th { padding: 0 0 .75rem; text-align: left; border-bottom: 2px solid var(--line); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.size-table th { padding: 0 0 .75rem; text-align: left; border-bottom: 2px solid var(--line); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .size-table td { padding: 1rem 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
 .size-table td:first-child { font-weight: 600; }
 .size-table .price { text-align: right; font-weight: 700; color: var(--green-ink); letter-spacing: .06em; }

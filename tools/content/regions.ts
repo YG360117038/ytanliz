@@ -43,7 +43,7 @@ export const regions: Region[] = [
     metaDescription:
       "Antakya'da villa bahçesi tasarımı, site ortak alanı ve avlu peyzajı. Amik ovasının killi toprağına ve Asi kıyısı taban suyuna göre drenaj çözümleriyle.",
     intro:
-      "Antakya bahçelerinde belirleyici olan iki şey vardır: Amik ovasının ağır killi toprağı ve Asi çevresinde yükselen taban suyu. Bu ikisi hesaba katılmadan yapılan dikimlerde bitkiler ilk kışı kök çürüklüğüyle karşılar. Şehrin avlu bahçesi geleneği ise bize hazır bir dil sunar — gölge, su sesi ve turunç kokusu üzerine kurulu bir bahçe fikri.",
+      "Antakya bahçelerinde belirleyici olan iki şey vardır: Amik ovasının ağır killi toprağı ve Asi çevresinde yükselen taban suyu. Bu ikisi hesaba katılmadan yapılan dikimlerde bitkiler ilk kışı kök çürüklüğüyle karşılar. Şehrin avlu bahçesi geleneği ise bize hazır bir dil sunar: gölge, su sesi ve turunç kokusu üzerine kurulu bir bahçe fikri.",
     conditions: [
       {
         label: "Toprak",
@@ -116,7 +116,7 @@ export const regions: Region[] = [
       "Pistacia lentiscus (sakız)",
     ],
     note:
-      "Eğimli arazide kuru örgü taş duvar, betonarmeye göre hem suyu geçirir hem de bölgenin diline daha yakın durur — ancak yüksekliği 1,5 metreyi aşan duvarlarda statik hesap şarttır.",
+      "Eğimli arazide kuru örgü taş duvar, betonarmeye göre hem suyu geçirir hem de bölgenin diline daha yakın durur. Ancak yüksekliği 1,5 metreyi aşan duvarlarda statik hesap şarttır.",
   },
   {
     slug: "iskenderun",
@@ -207,7 +207,7 @@ export const regions: Region[] = [
     metaDescription:
       "Belen'de rüzgâra dayanıklı peyzaj tasarımı. Belen Geçidi rüzgâr koridorunda bitki seçimi, rüzgâr kıran ve kök sabitleme çözümleri.",
     intro:
-      "Belen, Hatay'ın en rüzgârlı yerleşimlerinden biridir; geçit boyunca esen sürekli rüzgâr, bahçeyi tasarlarken ilk hesaba katılacak veridir. Rüzgârı duvarla kesmeye çalışmak işe yaramaz — arkasında türbülans yaratır ve bitkiye daha çok zarar verir. Doğru yaklaşım rüzgârı kesmek değil, geçirgen katmanlarla yavaşlatmaktır.",
+      "Belen, Hatay'ın en rüzgârlı yerleşimlerinden biridir; geçit boyunca esen sürekli rüzgâr, bahçeyi tasarlarken ilk hesaba katılacak veridir. Rüzgârı duvarla kesmeye çalışmak işe yaramaz. Arkasında türbülans yaratır ve bitkiye daha çok zarar verir. Doğru yaklaşım rüzgârı kesmek değil, geçirgen katmanlarla yavaşlatmaktır.",
     conditions: [
       {
         label: "Rüzgâr",

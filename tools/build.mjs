@@ -96,6 +96,132 @@ const write = (rel, html) => {
    insan silüetinin yanına ölçekli çizilen ağaç, sayının yapamadığını
    tek bakışta yapar. Bu yüzden diyagram dekoratif değil, kataloğun
    asıl bilgi taşıyıcısıdır. */
+/* ------------------------------------------------------------------
+   Kaydırmayla olgunlaşan hero sahnesi.
+
+   Markanın sloganı "zamanla güzelleşen bahçeler". Bu sahne o cümlenin
+   kendisidir: ziyaretçi kaydırdıkça çıplak eğimli arazi teraslanır,
+   fidanlar dikilir, ağaçlar büyür ve ışık altın saate döner.
+
+   Yan görünüş (elevation) seçilmiştir, çünkü katalogdaki ölçek
+   çizimleri de yan görünüştür ve aynı 1,75 metrelik insan burada da
+   durur: iki bölüm aynı dili konuşur.
+
+   Ölçek: 1 metre ≈ 27 piksel. Duvarlar ~3,7 m, olgun ağaçlar 6–12 m.
+
+   Katmanlar JavaScript'in yazdığı --k1..--k5 değişkenleriyle sürülür.
+   JavaScript yoksa ya da hareket azaltılmışsa sahne son karede
+   (olgun bahçe) durur; hero bugünkü hâliyle aynı görünür.
+   ------------------------------------------------------------------ */
+function heroScene() {
+  /* Kart yaklaşık 2:1 oranında; viewBox da öyle olmalı, aksi hâlde
+     "slice" tasarlanan kompozisyonu kırpıyor. Kotlar buna göre. */
+  const W = 1600, H = 800;
+  const L0 = 700, L1 = 580, L2 = 468;     // teras kotları
+  const X1 = 745, X2 = 1150;              // istinat duvarlarının yeri
+  const PPM = 26;                         // 1 metre ≈ 26 piksel
+
+  // Ağaç: gövde + üç elips taç. m = olgun boy (metre).
+  const tree = (x, base, m, spreadM, delay) => {
+    const h = m * PPM, spread = spreadM * PPM;
+    const trunk = h * 0.32, cw = spread / 2, ch = (h - trunk) * 0.56;
+    return `<g transform="translate(${x} ${base})"><g class="hs-tree" style="--d:${delay}">
+      <rect x="-${Math.max(3, spread * 0.032)}" y="-${trunk}" width="${Math.max(6, spread * 0.064)}" height="${trunk}" fill="#584127"/>
+      <ellipse cx="0" cy="-${trunk + ch}" rx="${cw}" ry="${ch}" fill="#3d7a45"/>
+      <ellipse cx="-${cw * 0.44}" cy="-${trunk + ch * 0.70}" rx="${cw * 0.56}" ry="${ch * 0.62}" fill="#4c9155"/>
+      <ellipse cx="${cw * 0.42}" cy="-${trunk + ch * 0.80}" rx="${cw * 0.50}" ry="${ch * 0.55}" fill="#31663a"/>
+    </g></g>`;
+  };
+  const tuft = (x, y) => `<path d="M${x} ${y} l-5 -14 M${x} ${y} l0 -19 M${x} ${y} l5 -15" stroke="#6aa96f" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
+  const wall = (x, w, top, bottom, delay, fill, courses) => `<g class="hs-wall" style="--d:${delay}">
+      <rect x="${x}" y="${top}" width="${w}" height="${bottom - top}" fill="${fill}"/>
+      ${Array.from({ length: courses }, (_, r) => `<line x1="${x}" y1="${top + 16 + r * 26}" x2="${x + w}" y2="${top + 16 + r * 26}" stroke="rgb(0 0 0 / .16)" stroke-width="2.5"/>`).join("")}
+    </g>`;
+
+  return `<svg class="hero-scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"
+     role="img" aria-label="Eğimli bir Hatay arazisinin teraslanıp ağaçlandırılması: çıplak yamaç, örülen istinat duvarları, dikilen fidanlar ve altın saatte olgunlaşmış bahçe">
+  <defs>
+    <linearGradient id="hs-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22402c"/>
+      <stop offset=".55" stop-color="#4a6440"/>
+      <stop offset="1" stop-color="#8f9560"/>
+    </linearGradient>
+    <radialGradient id="hs-glow">
+      <stop offset="0" stop-color="#ffe6ae" stop-opacity=".95"/>
+      <stop offset=".45" stop-color="#f2c47e" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#f2c47e" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hs-gold" x1=".2" y1="0" x2=".95" y2=".85">
+      <stop offset="0" stop-color="#ffe3ab" stop-opacity=".04"/>
+      <stop offset=".42" stop-color="#f6c982" stop-opacity=".26"/>
+      <stop offset="1" stop-color="#e59a4c" stop-opacity=".54"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="${W}" height="${H}" fill="url(#hs-sky)"/>
+  <g class="hs-sun">
+    <circle cx="1372" cy="238" r="230" fill="url(#hs-glow)"/>
+    <circle cx="1372" cy="238" r="62" fill="#ffe6ae"/>
+  </g>
+
+  <!-- Amanos siluetleri, sabit -->
+  <path d="M0 470 L210 372 L392 434 L610 344 L836 442 L1058 366 L1312 438 L1600 372 L1600 ${H} L0 ${H} Z" fill="#2c4430" opacity=".55"/>
+  <path d="M0 508 L268 440 L470 492 L742 424 L1010 500 L1288 442 L1600 496 L1600 ${H} L0 ${H} Z" fill="#24382a" opacity=".7"/>
+
+  <!-- Ham yamaç: dokunulmamış eğim -->
+  <g class="hs-raw">
+    <path d="M0 ${H} L0 706 L1600 452 L1600 ${H} Z" fill="#8a7150"/>
+    <path d="M0 706 L1600 452 L1600 486 L0 740 Z" fill="#9d825c"/>
+  </g>
+
+  <!-- Teraslanmış arazi -->
+  <g class="hs-built">
+    <path d="M0 ${H} L0 ${L0} L${X1} ${L0} L${X1} ${L1} L${X2} ${L1} L${X2} ${L2} L1600 ${L2} L1600 ${H} Z" fill="#7a6242"/>
+    <rect x="0" y="${L0}" width="${X1}" height="24" fill="#5d9962"/>
+    <rect x="${X1}" y="${L1}" width="${X2 - X1}" height="24" fill="#5d9962"/>
+    <rect x="${X2}" y="${L2}" width="${1600 - X2}" height="24" fill="#5d9962"/>
+  </g>
+
+  <!-- İstinat duvarları: tabandan yukarı örülür -->
+  <g class="hs-walls">
+    ${wall(X1, X2 - X1, L1, L0, 0, "#c2b4a4", 4)}
+    ${wall(X2, 1600 - X2, L2, L1, 0.14, "#cec0b0", 4)}
+  </g>
+
+  <!-- Merdivenler -->
+  <g class="hs-steps" fill="none" stroke="#e6ddd1" stroke-width="8" stroke-linecap="round">
+    <path d="M${X1 - 128} ${L0} l0 -30 l42 0 l0 -30 l42 0 l0 -30 l44 0 l0 -30"/>
+    <path d="M${X2 - 112} ${L1} l0 -28 l37 0 l0 -28 l37 0 l0 -28 l38 0"/>
+  </g>
+
+  <!-- Ölçek insanı: katalogdaki çizimlerle aynı 1,75 metre -->
+  <g class="hs-person" stroke="#f2f7f2" stroke-width="3.6" stroke-linecap="round" fill="none">
+    <circle cx="905" cy="${L1 - 40}" r="7.5" fill="#f2f7f2" stroke="none"/>
+    <path d="M905 ${L1 - 32} L905 ${L1 - 17} M896 ${L1 - 26} L914 ${L1 - 26} M905 ${L1 - 17} L897 ${L1} M905 ${L1 - 17} L913 ${L1}"/>
+  </g>
+
+  <!-- Ağaçlar: fidandan olgun boya -->
+  <g class="hs-grove">
+    ${tree(820, L1, 6.5, 4.4, 0.06)}
+    ${tree(1010, L1, 5.0, 3.4, 0.16)}
+    ${tree(1092, L1, 8.0, 1.8, 0.22)}
+    ${tree(1245, L2, 9.0, 5.6, 0)}
+    ${tree(1420, L2, 6.2, 4.0, 0.12)}
+    ${tree(1545, L2, 11.5, 2.4, 0.20)}
+    ${tree(600, L0, 7.5, 5.0, 0.10)}
+    ${tree(700, L0, 5.2, 3.6, 0.24)}
+  </g>
+
+  <!-- Alt kat bitkilendirme -->
+  <g class="hs-tufts">
+    ${[[470, L0], [530, L0], [660, L0], [730, L0], [790, L1], [880, L1], [960, L1], [1130, L1], [1180, L2], [1330, L2], [1490, L2]].map(([x, y]) => tuft(x, y)).join("")}
+  </g>
+
+  <!-- Altın saat -->
+  <rect class="hs-gold" width="${W}" height="${H}" fill="url(#hs-gold)"/>
+</svg>`;
+}
+
 function scaleDiagram(tree) {
   const PERSON = 1.75;
   const maxH = Math.max(tree.matureHeight, PERSON) * 1.12;
@@ -409,10 +535,22 @@ const heroStats = [
   { value: String(site.serviceAreas.length), label: "Hizmet ilçesi" },
 ];
 
-const home = `<section class="hero">
-  <div class="wrap">
+/* Hero'nun dört durağı. Her biri işin bir aşamasını anlatır ve
+   sahnedeki karşılığıyla aynı anda görünür. Son durak markanın
+   tezidir: bahçe teslim gününde değil, üçüncü yılında iyidir. */
+const heroBands = [
+  "Arazi olduğu gibi. Eğimi, suyu ve toprağı önce yerinde ölçüyoruz.",
+  "İstinat ve drenaj kuruluyor. Bir bahçenin görünmeyen yarısı budur.",
+  "Fidanlar kendi fidanlığımızdan geliyor. Projede yazan tür dikiliyor.",
+  "Üçüncü yılında daha iyi görünüyor. Sattığımız şey de bu zaten.",
+];
+
+const home = `<section class="hero" data-scrub>
+  <div class="hero__track">
+   <div class="hero__stage">
+    <div class="wrap">
     <div class="hero__card">
-      <div class="hero__scene"><img src="${photoOr("hero", "hero")}" alt="Altın saatte, teraslanmış ve olgun ağaçlarla düzenlenmiş geniş villa bahçesi"></div>
+      <div class="hero__scene">${heroScene()}</div>
       <div class="hero__scrim"></div>
 
       <div class="hero__body">
@@ -425,8 +563,12 @@ ${[0,1,2,3,4].map(() => `            <svg viewBox="0 0 24 24" fill="currentColor
 
         <h1 class="hero__title">Hatay'ın peyzajını <span class="soft">kuruyoruz</span></h1>
 
-        <p>Fidanından projesine, uygulamasından bakımına. ${site.foundedYear}'dan bu yana
+        <p class="hero__lead">Fidanından projesine, uygulamasından bakımına. ${site.foundedYear}'dan bu yana
           villa bahçesinden site ortak alanına, Hatay'ın her ilçesinde.</p>
+
+        <div class="hero__bands" aria-live="off">
+${heroBands.map((line, i) => `          <p class="hero__band" data-band="${i}">${esc(line)}</p>`).join("\n")}
+        </div>
 
         <div class="hero__actions">
           <a class="btn btn--primary" href="/agaclar/">Ağaç kataloğunu görün</a>
@@ -441,12 +583,14 @@ ${heroStats.map((st) => `        <div>
         </div>`).join("\n")}
       </dl>
     </div>
+    </div>
+   </div>
   </div>
 </section>
 
 <section class="fork">
   <div class="wrap">
-    <p class="eyebrow fork__lead">İki iş yapıyoruz — hangisi için geldiniz?</p>
+    <p class="eyebrow fork__lead">İki iş yapıyoruz. Hangisi için geldiniz?</p>
     <div class="fork__grid">
       <a class="fork__card fork__card--nursery" href="${branches[0].href}">
         <div class="fork__art" aria-hidden="true">
@@ -502,7 +646,7 @@ ${trees.filter((t) => ["zeytin", "defne", "servi", "nar", "keciboynuzu", "portak
     </ul>
 
     <p style="margin-top:2.5rem">
-      <a class="text-link" href="/agaclar/"><span>Kataloğun tamamı — ${trees.length} tür</span><span class="arrow" aria-hidden="true">→</span></a>
+      <a class="text-link" href="/agaclar/"><span>Kataloğun tamamı, ${trees.length} tür</span><span class="arrow" aria-hidden="true">→</span></a>
     </p>
   </div>
 </section>
@@ -551,7 +695,7 @@ ${services.map((s, i) => `      <li class="reveal">
             sonunda ne olduğunu gösterecek bir ekibe ödersiniz.</p>
           <p>Bu yüzden bu işte satılan asıl şey tasarım değil,
             <strong>söylenenin yapılacağına duyulan güvendir.</strong> Adımızı taşıyan iddia
-            budur — ve iddia edilerek değil, ancak yazıya dökülerek kanıtlanır.</p>
+            budur. İddia edilerek değil, ancak yazıya dökülerek kanıtlanır.</p>
         </div>
         <ul class="claims">
           <li><span class="num">01</span><div><b>Bütçe baştan yazılır</b><span class="body">Metraj ve kalem bazında tablo verilir. Sonradan kalem eklenmez.</span></div></li>
@@ -634,7 +778,7 @@ ${processSteps.map((s) => `        <li class="step reveal">
   <div class="wrap">
     <p class="eyebrow">Referanslar</p>
     <h2 class="section-title">Müşterilerimizin <span class="soft">anlattığı</span></h2>
-    <p class="lead">Aşağıdaki yorumlar övgü değil, gözlem içerir — bir bahçenin nasıl
+    <p class="lead">Aşağıdaki yorumlar övgü değil, gözlem içerir. Bir bahçenin nasıl
       kurgulandığını en iyi, o bahçede yaşayan anlatır.</p>
 
     <div class="quotes">
@@ -760,7 +904,7 @@ ${s.deliverables.map((d) => `            <li><span class="dash" aria-hidden="tru
           <h2 class="eyebrow">Künye</h2>
           <dl>
             <dt class="meta" style="text-transform:uppercase;letter-spacing:0.14em;font-size:0.8125rem">Tipik süre</dt>
-            <dd style="margin:0.5rem 0 0;font-family:var(--font);font-size:1.5rem;color:var(--forest-900)">${esc(s.duration)}</dd>
+            <dd style="margin:0.5rem 0 0;font-family:var(--font-mono);font-size:1.375rem;font-weight:600;color:var(--forest-900)">${esc(s.duration)}</dd>
             <dt class="meta" style="margin-top:1.75rem;padding-top:1.75rem;border-top:1px solid rgb(31 46 35 / 0.12);text-transform:uppercase;letter-spacing:0.14em;font-size:0.8125rem">Kimler için uygun</dt>
             <dd style="margin:0.75rem 0 0;color:var(--ink-soft)">${esc(s.suitedFor)}</dd>
           </dl>
@@ -793,7 +937,7 @@ write("projeler/index.html", page({
   body: `${pageHero({
     eyebrow: "Projeler",
     title: "Her bahçenin bir problemi vardır",
-    description: "Aşağıdaki projelerin hiçbiri boş arazide başlamadı. Eğim, drenaj, rüzgâr, gölge ya da yük sınırı — her birinin çözülmesi gereken somut bir kısıtı vardı. Anlattığımız şey o kısıt ve verdiğimiz karardır.",
+    description: "Aşağıdaki projelerin hiçbiri boş arazide başlamadı. Eğim, drenaj, rüzgâr, gölge ya da yük sınırı. Her birinin çözülmesi gereken somut bir kısıtı vardı. Anlattığımız şey o kısıt ve verdiğimiz karardır.",
     crumbs: [{ name: "Ana sayfa", href: "/" }, { name: "Projeler", href: "/projeler/" }],
   })}
 
@@ -1130,7 +1274,7 @@ write("hakkimizda/index.html", page({
 
         <h3 class="eyebrow" style="margin-top:3rem">Çalışma ilkelerimiz</h3>
         <ul class="checklist">
-${principles.map(([t, b]) => `          <li><span class="dash" aria-hidden="true"></span><div><b style="display:block;font-family:var(--font);font-size:1.25rem;font-weight:400;color:var(--forest-900)">${esc(t)}</b><span style="display:block;margin-top:0.5rem;color:var(--ink-soft)">${esc(b)}</span></div></li>`).join("\n")}
+${principles.map(([t, b]) => `          <li><span class="dash" aria-hidden="true"></span><div><b style="display:block;font-family:var(--font-display);font-size:1.25rem;font-weight:700;color:var(--forest-900)">${esc(t)}</b><span style="display:block;margin-top:0.5rem;color:var(--ink-soft)">${esc(b)}</span></div></li>`).join("\n")}
         </ul>
       </div>
     </div>
@@ -1146,7 +1290,7 @@ ${principles.map(([t, b]) => `          <li><span class="dash" aria-hidden="true
 
     <dl class="tiles tiles--four">
 ${team.map(([role, count, body]) => `      <div class="tile reveal" style="background:var(--forest-900)">
-        <dt><span style="display:block;font-family:var(--font);font-size:1.875rem;white-space:nowrap;color:var(--green-soft)">${esc(count)}</span><span class="label" style="display:block;margin-top:0.75rem;font-size:1.125rem;color:#fff">${esc(role)}</span></dt>
+        <dt><span style="display:block;font-family:var(--font-mono);font-size:1.75rem;font-weight:600;white-space:nowrap;color:var(--green-soft)">${esc(count)}</span><span class="label" style="display:block;margin-top:0.75rem;font-size:1.125rem;color:#fff">${esc(role)}</span></dt>
         <dd style="color:rgb(255 255 255 / .72)">${esc(body)}</dd>
       </div>`).join("\n")}
     </dl>
@@ -1242,7 +1386,7 @@ ${optionCards("timeline", timelines)}
           </div>
           <div class="field">
             <label for="notes">Eklemek istedikleriniz</label>
-            <p class="hint">İsteğe bağlı — bahçeyi nasıl kullanmak istediğiniz bizim için en değerli bilgi.</p>
+            <p class="hint">İsteğe bağlı. Bahçeyi nasıl kullanmak istediğiniz bizim için en değerli bilgi.</p>
             <textarea id="notes" name="notes" rows="4"></textarea>
           </div>
           <div style="margin-top:1.75rem" data-error-for="consent">
@@ -1276,7 +1420,7 @@ ${[["Araziyi birlikte geziyoruz", "Eğim, güneşlenme, rüzgâr ve mevcut bitki
           <div style="margin-top:3rem;padding-top:2.5rem;border-top:1px solid rgb(31 46 35 / 0.12)">
             <h3 class="eyebrow">Doğrudan ulaşın</h3>
             <address style="font-style:normal">
-              <p><a href="tel:${site.phoneHref}" style="font-family:var(--font);font-size:1.5rem;color:var(--forest-900)">${esc(site.phone)}</a></p>
+              <p><a href="tel:${site.phoneHref}" style="font-family:var(--font-mono);font-size:1.375rem;font-weight:600;color:var(--forest-900)">${esc(site.phone)}</a></p>
               <p style="margin-top:0.875rem"><a href="mailto:${site.email}" style="color:var(--ink-soft)">${esc(site.email)}</a></p>
               <p style="margin-top:0.875rem;color:var(--ink-soft)">${esc(site.address.street)}<br>${site.address.postalCode} ${esc(site.address.district)} / ${esc(site.address.city)}</p>
               <p class="meta" style="margin-top:0.875rem">${esc(site.openingHours)}</p>

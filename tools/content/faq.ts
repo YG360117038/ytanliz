@@ -7,7 +7,7 @@ export const faqs: FaqItem[] = [
   {
     question: "Bir bahçe projesi ne kadara mal olur?",
     answer:
-      "Uygulama dahil projelerimiz genellikle metrekare başına belirli bir aralıkta seyreder; toplam bütçe alanın büyüklüğüne, kot farkına ve sert zemin oranına göre değişir. Bu kalemlerin en pahalısı istinat, drenaj ve sert zemin işleridir — bitki maliyeti çoğu projede toplamın dörtte birini geçmez. İlk keşif ziyaretinin sonunda, tahmini değil gerçekçi bir bütçe aralığı veriyoruz. Aralık tutmayacaksa projeye başlamıyoruz.",
+      "Uygulama dahil projelerimiz genellikle metrekare başına belirli bir aralıkta seyreder; toplam bütçe alanın büyüklüğüne, kot farkına ve sert zemin oranına göre değişir. Bu kalemlerin en pahalısı istinat, drenaj ve sert zemin işleridir. Bitki maliyeti çoğu projede toplamın dörtte birini geçmez. İlk keşif ziyaretinin sonunda, tahmini değil gerçekçi bir bütçe aralığı veriyoruz. Aralık tutmayacaksa projeye başlamıyoruz.",
   },
   {
     question: "Yalnızca tasarım hizmeti alabilir miyim?",

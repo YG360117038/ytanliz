@@ -60,6 +60,109 @@
     reveals.forEach(function (el) { io.observe(el); });
   }
 
+  /* ---------- 3b. Kaydırmayla olgunlaşan hero ----------
+     Sahne bir videodan değil, elle çizilmiş bir SVG'den sürülür: kredi,
+     indirme ve kod çözme maliyeti yok, her ekranda net kalıyor.
+
+     Motor üç kurala uyar:
+       1. Hedef değer kaydırmada okunur, gösterilen değer ona doğru
+          yumuşatılır (lerp); böylece savurmalar yumuşar.
+       2. Döngü yakınsayınca durur, boşa kare harcamaz.
+       3. DOM'a yalnızca değer gerçekten değiştiğinde yazılır.
+
+     Dar ekranda ve hareket azaltıldığında motor hiç kurulmaz; sahne
+     son karesinde, yani olgun bahçede kalır. */
+  var hero = document.querySelector(".hero[data-scrub]");
+  if (hero) {
+    var wide = window.matchMedia("(min-width: 861px)");
+    var scene = hero.querySelector(".hero-scene");
+    var bands = [].slice.call(hero.querySelectorAll(".hero__band"));
+    var track = hero.querySelector(".hero__track");
+    var armed = null, frame = null, shown = 0, target = 0;
+    // Önbellek öğe başına tutulur: dört durak da "--o" adını kullanıyor,
+    // tek bir nesnede anahtar çakışıyor ve ilkinden sonrakiler yazılmıyordu.
+    var last = new WeakMap();
+
+    // Katman rampası: [a, b] aralığında 0'dan 1'e, dışında kırpılır
+    function ramp(t, a, b) {
+      var v = (t - a) / (b - a);
+      return v < 0 ? 0 : v > 1 ? 1 : v;
+    }
+    // Durak: uzun plato, kısa giriş ve çıkış
+    function plateau(t, a, b) {
+      if (t <= a || t >= b) return 0;
+      var p = (t - a) / (b - a), r = 0.16;
+      var v = Math.min(p, 1 - p) / r;
+      return v > 1 ? 1 : v;
+    }
+    function put(el, name, value) {
+      var v = value.toFixed(3);
+      var seen = last.get(el);
+      if (!seen) { seen = {}; last.set(el, seen); }
+      if (seen[name] === v) return;          // değişmediyse yazma
+      seen[name] = v;
+      el.style.setProperty(name, v);
+    }
+
+    function paint(t) {
+      put(scene, "--k1", 1 - ramp(t, 0.02, 0.20));
+      put(scene, "--k2", ramp(t, 0.14, 0.46));
+      put(scene, "--k3", ramp(t, 0.38, 0.58));
+      put(scene, "--k4", ramp(t, 0.48, 0.88));
+      put(scene, "--k5", ramp(t, 0.70, 1.00));
+      // Aralıklar hafif bindirmeli: aksi hâlde iki durak arasında
+      // hiçbir yazının olmadığı bir boşluk kalıyor.
+      var RANGE = [[-0.12, 0.26], [0.24, 0.54], [0.50, 0.80], [0.74, 1.12]];
+      for (var i = 0; i < bands.length; i++) {
+        put(bands[i], "--o", plateau(t, RANGE[i][0], RANGE[i][1]));
+      }
+    }
+
+    function measure() {
+      var r = track.getBoundingClientRect();
+      var span = r.height - window.innerHeight;
+      target = span <= 0 ? 1 : Math.max(0, Math.min(1, -r.top / span));
+    }
+
+    function tick() {
+      shown += (target - shown) * 0.16;
+      if (Math.abs(target - shown) < 0.0008) shown = target;
+      paint(shown);
+      frame = shown === target ? null : requestAnimationFrame(tick);
+    }
+
+    function wake() {
+      measure();
+      if (frame === null) frame = requestAnimationFrame(tick);
+    }
+
+    function arm() {
+      var on = wide.matches && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (on === armed) return;
+      armed = on;
+      hero.dataset.scrub = on ? "on" : "off";
+      if (on) {
+        addEventListener("scroll", wake, { passive: true });
+        addEventListener("resize", wake);
+        shown = 0; last = new WeakMap();
+        wake();
+      } else {
+        removeEventListener("scroll", wake);
+        removeEventListener("resize", wake);
+        if (frame !== null) { cancelAnimationFrame(frame); frame = null; }
+        // Sahne son karesine döner: olgun bahçe
+        last = new WeakMap();
+        paint(1);
+        bands.forEach(function (b) { b.style.removeProperty("--o"); });
+      }
+    }
+
+    arm();
+    // Ekran döndüğünde ya da hareket tercihi değiştiğinde kapılar canlı kalır
+    wide.addEventListener("change", arm);
+    window.matchMedia("(prefers-reduced-motion: reduce)").addEventListener("change", arm);
+  }
+
   /* ---------- 4. Proje indeksi önizlemesi ----------
      İmleç konumu her piksel hareketinde değil, kare başına bir kez
      güncellenir; aksi hâlde ana iş parçacığı boğulur. */
