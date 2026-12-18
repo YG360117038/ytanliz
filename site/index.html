@@ -1718,13 +1718,18 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
      ekran açılan panelden hiç haber vermiyordu. Aynı başlık geçmiş
      listesinde ve sekme adında da görünür, /#iletisim geri tuşuyla
      dolaşıldığında kayıtlar ayırt edilemiyordu. WCAG 2.4.2.
-     Panel adları, panelin KENDİ h2'sinden okunur; ayrı bir metin listesi
-     tutulsaydı başlık değiştiğinde sessizce eskiyebilirdi. */
+     Ad önce KAPI KARTININ h3'ünden okunur ("İletişim"), yoksa panelin
+     h2'sinden. h2'ler cümle gibi ("Ağaç mı alacaksınız, bahçe mi
+     yaptıracaksınız?"); sekme adında ve geçmiş listesinde kesilip işe
+     yaramaz hâle geliyorlardı. Her iki kaynak da sayfanın KENDİ
+     metnidir: ayrı bir liste tutulsaydı metin değişince sessizce
+     eskiyebilirdi. */
   var ANA_BASLIK = document.title;
   var panelBasliklari = {};
   function panelBasligi(ad) {
     if (panelBasliklari[ad] !== undefined) return panelBasliklari[ad];
-    var b = document.getElementById(ad + "-baslik");
+    var kart = document.querySelector('.kapi[href="#' + ad + '"] h3');
+    var b = kart || document.getElementById(ad + "-baslik");
     var t = b ? (b.textContent || "").replace(/\s+/g, " ").trim() : "";
     panelBasliklari[ad] = t;
     return t;
