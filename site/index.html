@@ -386,10 +386,30 @@ img, svg { max-width: 100%; }
      bırakır. Kalıcı bırakılınca sayfa ömrü boyunca dört komposit katman
      bellekte tutuluyordu. */
 }
-.kat--amanos  { height: 56%; bottom: 34%; }
-.kat--tepeler { height: 48%; bottom: 14%; }
-.kat--serit   { height: 78%; bottom: 0; }
-.kat--on      { height: 15%; bottom: 0; }
+/* Yükseklik yüzdeyle verilince genişlik yalnız SAHNE YÜKSEKLİĞİNE bağlı
+   kalıyordu: geniş ve alçak ekranlarda (1440x620, 1920x844, 2560x950)
+   amanos ve tepeler görünüm alanından dar düşüyor, sağ kenarda dik bir
+   kesik bırakıyor ve --tasma 0'a kırpıldığı için o iki katman hiç
+   paralaks yapmıyordu. max() ile genişliğe de bir taban koyuldu:
+   112% görünüm genişliği için gereken yükseklik, en-boy oranından
+   çıkarıldı (amanos 2400/620 -> 112/3,871 = 28,9vw; tepeler
+   3000/640 -> 23,9vw; serit 4200/760 -> 20,3vw; on 4000/190 -> 5,3vw).
+   Taban yalnız kırık görünümlerde devreye girer; 1280x800, 1440x900,
+   1920x1080 gibi normal oranlarda yüzde kazanır, görüntü değişmez.
+   Taban devredeyken katmanın tepesi sahnenin dışına taşar, ama bu iki
+   görselin üst bandı boş: amanos'ta ilk mürekkep %25'te, tepeler'de
+   %41'de başlıyor (satır satır alfa ölçüldü), yani kırpılan şey gökyüzü,
+   siluet değil. */
+/* Taban devredeyken katman yukarı taşıp zirveyi kaybetmesin diye alt
+   dayanak da esnetildi: 3440x900 gibi 3,8:1 görünümlerde yukarı taşma
+   boş bandı (amanos'ta yüksekliğin %25'i) aşıyordu. min() ile katman
+   gerektiğinde AŞAĞI kayıyor; amanos'un ve tepeler'in alt kesimi zaten
+   önlerindeki serit ve ön katmanın arkasında, yani aşağıdan kırpılan
+   şey görünmeyen kısım. */
+.kat--amanos  { height: max(56%, 29vw); bottom: min(34%, calc(100% - max(56%, 29vw))); }
+.kat--tepeler { height: max(48%, 24vw); bottom: min(14%, calc(100% - max(48%, 24vw))); }
+.kat--serit   { height: max(78%, 21vw); bottom: 0; }
+.kat--on      { height: max(15%,  6vw); bottom: 0; }
 
 /* Gök cismi: güneş ya da ay. SVG, çünkü keskin kalmalı ve tema rengini alır. */
 .gok-cismi {
@@ -463,6 +483,16 @@ img, svg { max-width: 100%; }
   padding-bottom: 1.5rem;
   display: grid; gap: 1.5rem;
 }
+/* Bu kap ve .denetim, boş alanları dahil bütün kutularıyla dokunuşu
+   yutuyordu: 360 px'te sahnenin yalnızca %7,8'i #manzara'ya ulaşıyor,
+   yani ekranda "Araziyi sürükleyin" yazarken panorama fiilen
+   sürüklenemiyordu. Kaplar artık saydam; olayı yalnız gerçekten
+   tıklanan çocuklar alıyor. Bedeli başlık ve slogan metninin fareyle
+   seçilememesi -- panoramanın hiç sürüklenememesinin yanında küçük
+   kalır, üstelik aynı metin panellerde seçilebilir duruyor. */
+.sahne__ic, .denetim { pointer-events: none; }
+.sahne__ic a, .sahne__ic button,
+.denetim a, .denetim button { pointer-events: auto; }
 .rozet {
   display: inline-flex; align-items: center; gap: .55rem;
   align-self: flex-start; justify-self: start; width: fit-content;
@@ -656,7 +686,7 @@ details { border-top: 1px solid var(--cizgi); padding: .95rem 0; }
 details:last-of-type { border-bottom: 1px solid var(--cizgi); }
 summary { cursor: pointer; font-weight: 700; font-size: 1rem; list-style: none; display: flex; justify-content: space-between; gap: 1rem; align-items: flex-start; }
 summary::-webkit-details-marker { display: none; }
-summary::after { content: "+"; font-family: var(--olcu); color: var(--yesil); flex: none; font-size: 1.25rem; line-height: 1; }
+summary::after { content: "+"; font-family: var(--olcu); font-weight: 600; color: var(--yesil); flex: none; font-size: 1.25rem; line-height: 1; }
 details[open] summary::after { content: "−"; }
 details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusak); }
 
@@ -702,7 +732,9 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
 .alt { background: var(--orman-950); color: rgb(255 255 255 / .74); padding: clamp(3rem, 6vw, 4.5rem) 0 2rem; }
 .alt__izgara { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 2.5rem; padding-bottom: 2.5rem; border-bottom: 1px solid var(--cizgi-koyu); }
 .alt h2 { font-family: var(--govde); font-size: 1rem; font-weight: 700; color: #fff; margin-bottom: .9rem; letter-spacing: -.01em; }
-.alt__slogan { font-family: var(--baslik); font-size: 1.5rem; color: #fff; margin-bottom: .6rem; }
+/* Ağırlık açıkça 700: Fraunces tek ağırlığa sabitlendi, bu kural 400
+   devralıp 700 görüyordu. */
+.alt__slogan { font-family: var(--baslik); font-weight: 700; font-size: 1.5rem; color: #fff; margin-bottom: .6rem; }
 .alt ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; font-size: .9375rem; }
 .alt a { color: rgb(255 255 255 / .74); text-decoration: none; }
 /* Çerez tercihini geri alma düğmesi. Altbilgideki diğer bağlantılarla aynı

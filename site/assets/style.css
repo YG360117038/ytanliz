@@ -187,6 +187,11 @@ address, .wrap-anywhere { overflow-wrap: anywhere; }
   font-size: 0.75rem; font-weight: 600; letter-spacing: 0.04em;
   color: var(--green-ink);
 }
+/* Fraunces de tek ağırlıkta (700). h1-h6 kuralı bu rozete serif'i
+   veriyor, .eyebrow ise 600 istiyordu: istenen ağırlık dosyadakine
+   eşitlendi. Gövde fontuyla kullanılan .eyebrow'lar 600'de kalır. */
+h1.eyebrow, h2.eyebrow, h3.eyebrow,
+h4.eyebrow, h5.eyebrow, h6.eyebrow { font-weight: 700; }
 .eyebrow::before {
   content: ""; width: 0.5rem; height: 0.5rem; border-radius: 50%;
   background: var(--green); flex: none;
@@ -220,8 +225,11 @@ address, .wrap-anywhere { overflow-wrap: anywhere; }
    hâlinde hizalandığında sabit genişlik gerekir. */
 .hero__stats dd, .facts dd, .tile dt span:first-child,
 .size-table td, .num, .row__aside, .tree-card__head .meta {
-  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono); font-weight: 600; font-variant-numeric: tabular-nums;
   letter-spacing: -0.02em;
+  /* Ağırlık açıkça 600: JetBrains dosyası eksen sabitlemeyle tek
+     ağırlığa indirildi, bu kurallar 400 devralıp 600 görüyordu.
+     Görüntü aynı, beyan artık dosyada olanı söylüyor. */
 }
 .hero__stats dt, .facts dt, .size-table th {
   font-family: var(--font-mono); font-weight: 600; letter-spacing: 0.02em;
@@ -630,7 +638,7 @@ p.step__out { display: inline-block; margin-top: 1.5rem; padding: .75rem 1.25rem
 .scale-diagram { width: 100%; height: auto; color: var(--green-dark); }
 .scale-diagram .ground { stroke: rgb(22 33 26 / .2); stroke-width: 1; }
 .scale-diagram .measure { stroke: var(--green); stroke-width: 1; stroke-dasharray: 3 3; }
-.scale-diagram .measure-label { fill: var(--green-ink); font-family: var(--font-mono); font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.scale-diagram .measure-label { fill: var(--green-ink); font-family: var(--font-mono); font-size: 11px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .scale-diagram .person { fill: none; stroke: var(--muted); stroke-width: 1.6; stroke-linecap: round; }
 .scale-diagram .person circle { fill: none; }
 .scale-diagram .person-label { fill: var(--muted); font-family: var(--font-mono); font-size: 10px; font-weight: 600; text-anchor: middle; letter-spacing: .05em; text-transform: uppercase; }
@@ -667,7 +675,21 @@ p.step__out { display: inline-block; margin-top: 1.5rem; padding: .75rem 1.25rem
 .size-table th { padding: 0 0 .75rem; text-align: left; border-bottom: 2px solid var(--line); font-size: .75rem; font-weight: 600; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
 .size-table td { padding: 1rem 0; border-bottom: 1px solid var(--line); vertical-align: baseline; }
 .size-table td:first-child { font-weight: 600; }
-.size-table .price { text-align: right; font-weight: 700; color: var(--green-ink); letter-spacing: .06em; }
+/* JetBrains Mono'da Türk lirası işareti (U+20BA) HİÇ YOK: yalnız bizim
+   altkümemizde değil, ailenin kendisinde. Google'ın text=₺ ucu bile
+   yalnız € ← → döndürüyor, upstream JetBrainsMono[wght].ttf'de de yok.
+   Oysa latin-ext yüzü "U+20AD-20C0" diyerek lirayı VAAT EDİYORDU;
+   tarayıcı o yüzü seçip glifi bulamayınca hücrenin tamamı sistem
+   fontuna düşüyordu (ölçüm: ₺₺₺₺ = 240,828 px, düz monospace ile
+   birebir aynı; webfont olsaydı 240,000 çıkardı). Hücre baştan sona
+   aynı işaretin tekrarı olduğu için sütunu hizalayan şey mono genişlik
+   değil, tekrarın kendisi. Mono yine de zincirde kalıyor: hücreye bir
+   gün rakam girerse o rakamlar mono dizilsin, yalnız lira gövde
+   fontundan gelsin diye Jakarta araya eklendi. */
+.size-table .price {
+  text-align: right; font-weight: 700; color: var(--green-ink); letter-spacing: .06em;
+  font-family: "JetBrains Mono", "Plus Jakarta Sans", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
 
 .spec-list { margin-top: 1rem; border-radius: var(--r-md); background: var(--forest-950); padding: 1.5rem 1.75rem; }
 .spec-list > div { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding-block: .65rem; border-bottom: 1px solid var(--line-dark); }
