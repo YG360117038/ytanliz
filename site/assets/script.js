@@ -220,11 +220,48 @@
     var titles = steps.map(function (s) { return s.dataset.title || ""; });
     var hints = steps.map(function (s) { return s.dataset.hint || ""; });
 
+    /* GÖRÜNEN ipuçları hiçbir alana BAĞLI DEĞİLDİ: "Tahmini bir sayı
+       yeterli." ekranda duruyor ama alana odaklanan ekran okuyucu
+       kullanıcısına okunmuyordu. Her .hint, bulunduğu .field'ın
+       denetimine aria-describedby ile bağlanır. */
+    var ipucuSay = 0;
+    form.querySelectorAll(".hint").forEach(function (h) {
+      var alan = h.closest(".field");
+      if (!alan) return;                       /* alana ait olmayan serbest not */
+      var denetim = alan.querySelector("input, select, textarea");
+      if (!denetim) return;
+      if (!h.id) h.id = "ipucu-" + (++ipucuSay);
+      var m = denetim.getAttribute("aria-describedby") || "";
+      if (m.split(/\s+/).indexOf(h.id) === -1) {
+        denetim.setAttribute("aria-describedby", (m ? m + " " : "") + h.id);
+      }
+    });
+
+    /* Adım kapları adsızdı: ekran okuyucu "grup" bile demiyordu. Görünen
+       başlık ve ipucu, kaplara bağlanır. */
+    if (stepTitle && !stepTitle.id) stepTitle.id = "adim-baslik";
+    if (stepHint && !stepHint.id) stepHint.id = "adim-ipucu";
+    if (stepLabel && !stepLabel.id) stepLabel.id = "adim-sayac";
+    /* Sayaç kibar canlı bölge: "Adım 2 / 4" değişince duyurulur. */
+    if (stepLabel) { stepLabel.setAttribute("aria-live", "polite"); stepLabel.setAttribute("aria-atomic", "true"); }
+    if (stepTitle) stepTitle.setAttribute("tabindex", "-1");
+    steps.forEach(function (s) {
+      if (!s.getAttribute("role") && s.tagName !== "FIELDSET") s.setAttribute("role", "group");
+      if (stepTitle) s.setAttribute("aria-labelledby", stepTitle.id);
+      if (stepHint) s.setAttribute("aria-describedby", stepHint.id);
+    });
+
     var clearErrors = function () {
       form.querySelectorAll(".field-error").forEach(function (n) { n.remove(); });
       form.querySelectorAll("[aria-invalid]").forEach(function (n) {
         n.removeAttribute("aria-invalid");
-        n.removeAttribute("aria-describedby");
+        /* aria-describedby'ı TÜMDEN silmek, yukarıda bağlanan ipucunu da
+           koparıyordu. Yalnız hata mesajının kimliği çıkarılır. */
+        var m = n.getAttribute("aria-describedby");
+        if (!m) return;
+        var kalan = m.split(/\s+/).filter(function (t) { return t && !/-error$/.test(t); }).join(" ");
+        if (kalan) n.setAttribute("aria-describedby", kalan);
+        else n.removeAttribute("aria-describedby");
       });
     };
 
@@ -247,7 +284,10 @@
       host.appendChild(p);
       if (field) {
         field.setAttribute("aria-invalid", "true");
-        field.setAttribute("aria-describedby", p.id);
+        var mevcut = field.getAttribute("aria-describedby") || "";
+        if (mevcut.split(/\s+/).indexOf(p.id) === -1) {
+          field.setAttribute("aria-describedby", (mevcut ? mevcut + " " : "") + p.id);
+        }
         field.focus();
       }
     };
@@ -282,6 +322,7 @@
       return null;
     };
 
+    var ilkCizim = true;
     var render = function () {
       steps.forEach(function (s, i) { s.hidden = i !== current; });
       bars.forEach(function (b, i) { b.dataset.done = i <= current ? "true" : "false"; });
@@ -291,6 +332,15 @@
       if (backBtn) backBtn.hidden = current === 0;
       if (nextBtn) nextBtn.hidden = current === steps.length - 1;
       if (submitBtn) submitBtn.hidden = current !== steps.length - 1;
+      /* Adım değiştiğinde odak "Devam" düğmesinde kalıyordu: ekranda
+         bambaşka alanlar belirirken ekran okuyucuya hiçbir şey
+         duyurulmuyordu. Odak yeni adımın başlığına taşınır; başlık
+         okunur, sonraki Tab yeni adımın ilk alanına gider. İlk çizimde
+         yapılmaz, yoksa sayfa açılışında odak çalınır. */
+      if (!ilkCizim && stepTitle) {
+        try { stepTitle.focus({ preventScroll: true }); } catch (e) { stepTitle.focus(); }
+      }
+      ilkCizim = false;
     };
 
     if (nextBtn) nextBtn.addEventListener("click", function () {

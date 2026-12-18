@@ -779,3 +779,24 @@ textarea { resize: vertical; }
 }
 
 @media (max-width: 560px) { .footer-grid { grid-template-columns: 1fr; } }
+
+/* =======================================================================
+   ZORUNLU RENK KİPİ (Windows Yüksek Karşıtlık, forced-colors)
+   Bu kipte tarayıcı dolgu ve metin renklerini sistem renkleriyle
+   değiştirir, box-shadow'u atar. Buradaki "seçili" göstergelerinin hepsi
+   yalnızca dolgu rengine dayanıyordu: seçili seçenek fişi seçilmemişten
+   ayırt edilemiyordu. Durum, sistem renkleri ve kenar kalınlığıyla
+   yeniden anlatılır (ana sayfada da aynısı var).
+   ===================================================================== */
+@media (forced-colors: active) {
+  .option { border: 1px solid ButtonBorder; }
+  .option:has(input:checked),
+  .site-nav a[aria-current="page"],
+  .crumbs [aria-current="page"] {
+    background: Highlight; color: HighlightText; border: 2px solid Highlight;
+  }
+  /* Odak halkaları box-shadow ile çiziliyordu; bu kipte gölge atılır. */
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  input[aria-invalid="true"], textarea[aria-invalid="true"] { border: 2px solid LinkText; }
+  .field-error svg { forced-color-adjust: auto; }
+}

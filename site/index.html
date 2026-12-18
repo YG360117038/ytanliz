@@ -762,6 +762,12 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
 /* outline:none KALDIRILDI: geriye 1,24:1'lik bir parıltı kalıyordu. */
 .alan input:focus, .alan textarea:focus { background: #fff; border-color: var(--yesil); box-shadow: 0 0 0 3px rgb(46 125 50 / .16); }
 .alan textarea { resize: vertical; min-height: 5.5rem; }
+/* JS alanı aria-invalid ile işaretliyordu ama hiçbir GÖRSEL karşılığı
+   yoktu: gören ziyaretçi hangi alanın hatalı olduğunu yalnız durum
+   metninden çıkarabiliyordu. İşaret rengin yanında kalınlıkla da
+   verilir, böylece renk ayırt edemeyen de görür (WCAG 1.4.1). */
+.alan [aria-invalid="true"],
+.alan [aria-invalid="true"]:focus { border-color: #b3261e; border-width: 2px; padding: calc(.78rem - 1px) calc(.95rem - 1px); }
 .kume { border: 0; padding: 0; margin: 0; display: grid; gap: .5rem; }
 .secenekler { display: flex; flex-wrap: wrap; gap: .45rem; }
 .secenek { position: relative; }
@@ -1016,6 +1022,33 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
 }
 
 /* Yazdırma: paneller kâğıtta açık olmalı, yoksa sayfa boş çıkar. */
+/* =======================================================================
+   ZORUNLU RENK KİPİ (Windows Yüksek Karşıtlık, forced-colors)
+   Bu kipte tarayıcı arka plan ve metin renklerini sistem renkleriyle
+   DEĞİŞTİRİR ve box-shadow'u atar. Sayfadaki "seçili" göstergelerinin
+   hepsi yalnızca dolgu rengine dayandığı için orada kayboluyordu:
+   ölçüldü, seçili perde düğmesiyle seçilmemişi birebir aynı çıkıyordu
+   (ikisi de 1px siyah kenar, aynı dolgu). Durum, sistem renkleriyle ve
+   kenar kalınlığıyla yeniden anlatılır.
+   ===================================================================== */
+@media (forced-colors: active) {
+  .perde, .secenek span { border: 1px solid ButtonBorder; }
+  .perde[aria-current="true"],
+  .menu [aria-current="true"],
+  .secenek input:checked + span {
+    background: Highlight; color: HighlightText;
+    border: 2px solid Highlight;
+  }
+  /* Odak halkası box-shadow ile çiziliyordu; bu kipte gölge atılır. */
+  :focus-visible { outline: 3px solid Highlight; outline-offset: 2px; }
+  .alan [aria-invalid="true"] { border: 2px solid LinkText; }
+  /* Panelin arkasındaki örtü saydamlıkla çalışıyor; bu kipte saydamlık
+     kalkınca panel ile arka plan aynı yüzey gibi görünüyor. Panele
+     görünür bir kenar verilir. */
+  .js .panel { border: 2px solid CanvasText; }
+  .panel__kapat, .dugme { border: 1px solid ButtonBorder; }
+}
+
 @media print {
   .ust, .hizli, .cerez, .denetim, .perde-ortu, .panel__kapat, .manzara { display: none !important; }
   .js .panel { position: static; transform: none; visibility: visible; width: auto; box-shadow: none; overflow: visible; height: auto; max-height: none; }
