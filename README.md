@@ -17,11 +17,38 @@ alan ölçü ve fiyat, bahçe yaptıran güven ve portfolyo.
 
 `site/` klasörünün **içeriğini** sunucunuza kopyalayın:
 
-- **cPanel / paylaşımlı hosting:** `site/` içindekileri `public_html` klasörüne yükleyin
-- **Netlify:** klasörü sürükleyip bırakın (yayın klasörü `site`)
-- **Vercel / Cloudflare Pages:** depoyu bağlayın, çıktı dizini `site`
+- **cPanel / paylaşımlı hosting (önerilen):** `site/` içindekileri `public_html`
+  klasörüne yükleyin. PHP çalıştığı için iletişim formu ve hava durumu katmanı
+  olduğu gibi çalışır.
+- **Netlify / Vercel / Cloudflare Pages:** sayfalar çalışır, **form çalışmaz** —
+  aşağıdaki uyarıyı okuyun.
 
-Başka hiçbir işlem gerekmez — PHP, veritabanı veya Node.js kurulumu istemez.
+Veritabanı veya Node.js kurulumu gerekmez.
+
+### ⚠️ `.php` dosyaları statik barındırıcılarda ÇALIŞMAZ
+
+`site/` klasöründe iki PHP dosyası var:
+
+| Dosya | İşi | PHP yoksa ne olur |
+|---|---|---|
+| `gonder.php` | iletişim formunun alıcısı | Form tamamen kırılır: ziyaretçi **"Bağlantı kurulamadı"** görür, talep hiçbir yere ulaşmaz |
+| `hava.php` | ana sayfanın hava durumu/tema katmanı | Sayfa bozulmaz, hava katmanı hiç açılmaz |
+
+Netlify, Vercel ve Cloudflare Pages statik barındırıcıdır: `.php` dosyasını
+**yorumlamaz**, ziyaretçiye **kaynak kod olarak indirtir**. İki sonucu var:
+
+1. `gonder.php` adresine yapılan POST isteği, PHP'nin çalıştırılması yerine
+   dosyanın kendisini döndürür (ya da 405 verir); form çalışmaz.
+2. `hava.php` içine OpenWeatherMap anahtarınızı **yazdıysanız**, o anahtar
+   `https://siteniz/hava.php` adresinden **herkese açık** hâle gelir.
+   Bu yüzden `hava.php` anahtarı önce `GP_OWM_ANAHTAR` ortam değişkeninden
+   okur; anahtarı dosyaya gömmek yerine hostinginizin ortam değişkeni
+   ayarını kullanın (cPanel > "Environment Variables" veya `.htaccess`'te
+   `SetEnv GP_OWM_ANAHTAR ...`).
+
+**Formun çalışması gerekiyorsa PHP çalıştıran bir hosting (cPanel / paylaşımlı
+hosting) kullanın.** Statik barındırıcıda kalmak isterseniz formu o platformun
+kendi form servisine bağlamanız gerekir; bu depo öyle bir kurulum içermez.
 
 ## Yerel önizleme
 

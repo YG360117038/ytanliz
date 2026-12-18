@@ -83,10 +83,34 @@ function photoOr(sceneName, baseName) {
 
 const sceneFor = (p) => photoOr(p.scene, p.slug);
 
+/* Ana sayfa artık elle yönetiliyor: site/index.html tek dosyalık, CSS ve
+   JS'i gömülü, sürüklenebilir sahneli bir sayfadır ve bu betikten
+   üretilmez. Buraya yazılan koruma, ileride eklenecek write() çağrılarını
+   da kapsasın diye yardımcının içindedir — tek tek çağrıları yorumlamak
+   bir sonraki düzenlemede unutulurdu. */
+const KORUNAN = new Set(["index.html"]);
+
+/* rel → bu build o dosyanın içeriğini gerçekten değiştirdi mi?
+   sitemap lastmod'u bu haritaya bakıyor. */
+const DEGISTI = new Map();
+
 const write = (rel, html) => {
+  if (KORUNAN.has(rel)) {
+    console.log(`⊘ ${rel} atlandı — elle yönetiliyor, üzerine yazılmadı`);
+    return;
+  }
   const file = path.join(OUT, rel);
+  const icerik = html.replace(/\n{3,}/g, "\n\n");
+  /* Aynı içeriği yeniden yazmak hem dosyanın mtime'ını boşuna kaydırır
+     hem de "bu sayfa değişti" sinyalini yok ederdi. */
+  const eski = fs.existsSync(file) ? fs.readFileSync(file, "utf8") : null;
+  if (eski === icerik) {
+    DEGISTI.set(rel, false);
+    return;
+  }
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(file, html.replace(/\n{3,}/g, "\n\n"), "utf8");
+  fs.writeFileSync(file, icerik, "utf8");
+  DEGISTI.set(rel, true);
 };
 
 /* Ağaç boy ölçek diyagramı.
@@ -1659,7 +1683,50 @@ write("404.html", page({
 }));
 
 /* ================== SITEMAP + ROBOTS ================== */
-const today = new Date().toISOString().slice(0, 10);
+/* lastmod, sayfanın GERÇEKTEN değiştiği gün olmalı. Eskiden burada tek bir
+   `new Date()` vardı ve her build 44 URL'nin hepsine o günün tarihini
+   basıyordu; diskte tek satır değişmese bile tüm tarihler kayıyordu — yani
+   arama motorlarına uydurma bir "güncellendi" sinyali gidiyordu.
+
+   Artık: üretilen sayfanın HTML'i diskteki ile birebir aynıysa mevcut
+   sitemap.xml'deki lastmod KORUNUR, farklıysa bugünün tarihi basılır.
+   Ana sayfa bu betikten üretilmediği için (KORUNAN) karşılaştıracak bir çıktı
+   yok; onun gerçek değişiklik tarihi dosyanın mtime'ıdır ve yalnız kayıtlı
+   lastmod'dan YENİ ise öne alınır. (Taze bir klonda mtime checkout anına
+   eşitlenir; o durumda yalnız ana sayfanın tarihi klon gününe kayar, 43 iç
+   sayfa içerik karşılaştırmasıyla korunur.) */
+const bugun = new Date().toISOString().slice(0, 10);
+
+const relFor = (u) => (u === "/" ? "index.html" : `${u.slice(1)}index.html`);
+
+/* Mevcut sitemap.xml → loc→lastmod haritası. Düz metin işleme; bağımlılık yok. */
+const ONCEKI_LASTMOD = (() => {
+  const harita = new Map();
+  const dosya = path.join(OUT, "sitemap.xml");
+  if (!fs.existsSync(dosya)) return harita;
+  const xml = fs.readFileSync(dosya, "utf8");
+  for (const blok of xml.match(/<url\b[\s\S]*?<\/url>/g) ?? []) {
+    const loc = blok.match(/<loc>\s*([^<\s]+)\s*<\/loc>/)?.[1];
+    const mod = blok.match(/<lastmod>\s*(\d{4}-\d{2}-\d{2})/)?.[1];
+    if (loc && mod) harita.set(loc, mod);
+  }
+  return harita;
+})();
+
+const lastmodFor = (u) => {
+  const rel = relFor(u);
+  const kayitli = ONCEKI_LASTMOD.get(`${site.url}${u}`);
+  if (KORUNAN.has(rel)) {
+    const file = path.join(OUT, rel);
+    if (!fs.existsSync(file)) return kayitli ?? bugun;
+    const mtime = fs.statSync(file).mtime.toISOString().slice(0, 10);
+    if (!kayitli) return mtime;
+    return mtime > kayitli ? mtime : kayitli;
+  }
+  if (DEGISTI.get(rel) === false && kayitli) return kayitli;
+  return bugun;
+};
+
 const urls = [
   ["/", "1.0"], ["/hizmetler/", "0.9"], ["/projeler/", "0.9"], ["/bolgeler/", "0.9"],
   ["/surec/", "0.7"], ["/hakkimizda/", "0.7"], ["/iletisim/", "0.8"],
@@ -1674,7 +1741,7 @@ write("sitemap.xml", `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, p]) => `  <url>
     <loc>${site.url}${u}</loc>
-    <lastmod>${today}</lastmod>
+    <lastmod>${lastmodFor(u)}</lastmod>
     <priority>${p}</priority>
   </url>`).join("\n")}
 </urlset>
@@ -1687,4 +1754,6 @@ Disallow: /gizlilik/
 Sitemap: ${site.url}/sitemap.xml
 `);
 
-console.log(`✓ ${urls.length + 2} sayfa üretildi → site/`);
+const denetlenen = [...DEGISTI.keys()].filter((r) => r.endsWith(".html")).length;
+const guncellenen = [...DEGISTI].filter(([r, d]) => d && r.endsWith(".html")).length;
+console.log(`✓ ${denetlenen} sayfa denetlendi, ${guncellenen} tanesi değişti → site/ (ana sayfa korundu)`);
