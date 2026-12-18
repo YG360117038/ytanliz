@@ -8,8 +8,8 @@
   hâlâ o betikten üretilir.
 
   TEK DOSYA: CSS ve JS gömülüdür. Dışarıdan yalnızca şunlar çağrılır —
-    /assets/fonts/*.woff2   (10 dosya, unicode-range ile bölünmüş)
-    /assets/images/*.webp   (4 sahne katmanı)
+    /assets/fonts/*.woff2   (8 dosya, unicode-range ile bölünmüş; 112 KB)
+    /assets/images/*.webp   (4 sahne katmanı x 2 boy = 8 dosya)
     /assets/favicon.svg
     /gonder.php             (iletişim formu)
     /hava.php               (tema için hava durumu; çalışmazsa sayfa bozulmaz)
@@ -592,7 +592,15 @@ html:not(.js) .denetim { display: none; }
 .kapi__no { font-family: var(--olcu); font-weight: 600; font-size: .75rem; color: var(--yesil); letter-spacing: .04em; }
 .kapi h3 { font-size: 1.0625rem; }
 .kapi p { font-size: .9375rem; color: var(--soluk); line-height: 1.5; }
-.kapi__ok { margin-top: auto; padding-top: .6rem; color: var(--yesil); font-weight: 700; font-size: .875rem; }
+/* "Aç →" idi: → (U+2192) hiçbir alt kümemizde yok, sistem yazı tipinden
+   çiziliyordu; üstelik erişilebilir adın sonuna "sağ ok" diye
+   ekleniyordu. Aynı işi gören, .derin bağlantılarındakiyle aynı SVG
+   kullanılır — hem her yerde aynı görünür hem de addan çıkar. */
+.kapi__ok { margin-top: auto; padding-top: .6rem; color: var(--yesil); font-weight: 700; font-size: .875rem;
+  display: inline-flex; align-items: center; gap: .4rem; }
+.kapi__ok-sim { width: 1em; height: 1em; flex: none; }
+.kapi:hover .kapi__ok-sim { transform: translateX(3px); transition: transform .2s; }
+@media (prefers-reduced-motion: reduce) { .kapi:hover .kapi__ok-sim { transform: none; } }
 
 /* SIRA SORUNU, ÖZGÜLLÜK DEĞİL: bu iki kural yukarıdaki azaltılmış-hareket
    bloğunun içindeyken ÖLÜYDÜ. Medya sorgusu özgüllük kazandırmaz; .kapi
@@ -604,6 +612,11 @@ html:not(.js) .denetim { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .kapi { transition: border-color .2s, box-shadow .2s, background .2s; }
   .kapi:hover { transform: none; }
+  /* Atlama bağlantısı odakta -4rem'den kayarak giriyordu; bu kipte
+     anında belirmeli. */
+  .atla { transition: none; }
+  .ust__cta { transition: background .25s; }
+  .ust__cta:hover { transform: none; }
 }
 
 /* =======================================================================
@@ -775,7 +788,10 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
 .secenek span {
   display: block; padding: .55rem 1rem; border-radius: 999px;
   border: 1px solid var(--cizgi); background: var(--kagit-ton);
-  font-size: .875rem; font-weight: 600; cursor: pointer; transition: all .16s;
+  font-size: .875rem; font-weight: 600; cursor: pointer;
+  /* "all" idi: transform'u da kapsadığı için prefers-reduced-motion
+     altında bile hareket açık kalıyordu. */
+  transition: background .16s, border-color .16s, color .16s;
 }
 .secenek input:checked + span { background: var(--yesil); border-color: var(--yesil); color: #fff; }
 .secenek input:focus-visible + span { outline: 3px solid var(--orman-950); outline-offset: 2px; }
@@ -1230,6 +1246,16 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
            olduğu için --tasma (offsetWidth - clientWidth) hiç kaymaz,
            paralaks sürükleme mesafesi değişmez. -->
       <picture>
+        <!-- ÖLÇÜLDÜ, BİLEREK BÖYLE: dar sürümler 861px altındaki her
+             cihazda büyütülüyor (820x1180@2'de şerit katmanı 3,77 kat).
+             Sebep, katmanların paralaks için görünür alandan çok daha
+             geniş olması; dar sürümler görünür alana göre ölçeklenmişti.
+             Düzeltmek dar takımı 72 KB'den ~160 KB'ye çıkarırdı. Katmanlar
+             düz siluet ve yumuşak geçişlerden ibaret olduğu için büyütme
+             ekranda görünmüyor (820px kırpması ile 1024px kırpması
+             karşılaştırıldı). Mobil ağırlık, görünmeyen bir keskinliğe
+             tercih edilmedi. Fotoğrafa geçilirse bu karar yeniden
+             değerlendirilmeli. -->
         <source media="(max-width: 860px)" srcset="/assets/images/sahne-amanos-dar.webp" width="1200" height="310">
         <img draggable="false" class="kat kat--amanos" src="/assets/images/sahne-amanos.webp" width="2400" height="620" alt="" aria-hidden="true" decoding="async" fetchpriority="low">
       </picture>
@@ -1298,14 +1324,14 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
         <p style="color:var(--soluk)">İkisi de bizde. Aşağıdaki başlıklar sayfayı terk etmeden açılır; her birinin kendi adresi vardır, bağlantısını paylaşabilirsiniz.</p>
       </div>
       <div class="kapilar__izgara">
-        <a class="kapi" href="#fidanlik"><span class="kapi__no">01</span><h3>Fidanlık</h3><p>Katalogdaki 14 türün her biri olgun boyu ve saksı ölçüsüyle.</p><span class="kapi__ok">Aç →</span></a>
-        <a class="kapi" href="#hizmetler"><span class="kapi__no">02</span><h3>Hizmetler</h3><p>Tasarımdan yıllık bakıma sekiz başlık, tek sözleşme.</p><span class="kapi__ok">Aç →</span></a>
-        <a class="kapi" href="#projeler"><span class="kapi__no">03</span><h3>Projeler</h3><p>Beş vaka: sorun, verilen karar, kullanılan malzeme.</p><span class="kapi__ok">Aç →</span></a>
-        <a class="kapi" href="#bolgeler"><span class="kapi__no">04</span><h3>Bölgeler</h3><p>Dokuz bölge sayfası, her biri için ayrı toprak ve iklim notu.</p><span class="kapi__ok">Aç →</span></a>
-        <a class="kapi" href="#surec"><span class="kapi__no">05</span><h3>Süreç</h3><p>Beş adım; her birinin çıktısı baştan yazılı.</p><span class="kapi__ok">Aç →</span></a>
-        <a class="kapi" href="#hakkimizda"><span class="kapi__no">06</span><h3>Stüdyo</h3><p>Çizen ekip, uygulayan ekiptir. Taşeron zinciri yok.</p><span class="kapi__ok">Aç →</span></a>
-        <a class="kapi" href="#sss"><span class="kapi__no">07</span><h3>Sık sorulanlar</h3><p>Fiyat sorusundan kaçmıyoruz; on soru, açık cevap.</p><span class="kapi__ok">Aç →</span></a>
-        <a class="kapi" href="#iletisim"><span class="kapi__no">08</span><h3>İletişim</h3><p>Fidan stoku ya da bahçe keşfi — aynı numara.</p><span class="kapi__ok">Aç →</span></a>
+        <a class="kapi" href="#fidanlik"><span class="kapi__no">01</span><h3>Fidanlık</h3><p>Katalogdaki 14 türün her biri olgun boyu ve saksı ölçüsüyle.</p><span class="kapi__ok">Aç<svg class="kapi__ok-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="kapi" href="#hizmetler"><span class="kapi__no">02</span><h3>Hizmetler</h3><p>Tasarımdan yıllık bakıma sekiz başlık, tek sözleşme.</p><span class="kapi__ok">Aç<svg class="kapi__ok-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="kapi" href="#projeler"><span class="kapi__no">03</span><h3>Projeler</h3><p>Beş vaka: sorun, verilen karar, kullanılan malzeme.</p><span class="kapi__ok">Aç<svg class="kapi__ok-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="kapi" href="#bolgeler"><span class="kapi__no">04</span><h3>Bölgeler</h3><p>Dokuz bölge sayfası, her biri için ayrı toprak ve iklim notu.</p><span class="kapi__ok">Aç<svg class="kapi__ok-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="kapi" href="#surec"><span class="kapi__no">05</span><h3>Süreç</h3><p>Beş adım; her birinin çıktısı baştan yazılı.</p><span class="kapi__ok">Aç<svg class="kapi__ok-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="kapi" href="#hakkimizda"><span class="kapi__no">06</span><h3>Stüdyo</h3><p>Çizen ekip, uygulayan ekiptir. Taşeron zinciri yok.</p><span class="kapi__ok">Aç<svg class="kapi__ok-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="kapi" href="#sss"><span class="kapi__no">07</span><h3>Sık sorulanlar</h3><p>Fiyat sorusundan kaçmıyoruz; on soru, açık cevap.</p><span class="kapi__ok">Aç<svg class="kapi__ok-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
+        <a class="kapi" href="#iletisim"><span class="kapi__no">08</span><h3>İletişim</h3><p>Fidan stoku ya da bahçe keşfi — aynı numara.</p><span class="kapi__ok">Aç<svg class="kapi__ok-sim" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a>
       </div>
     </div>
   </nav>
@@ -1568,11 +1594,11 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
         <h2>Sayfalar</h2>
         <ul>
           <li><a href="/agaclar/">Fidanlık kataloğu</a></li>
-          <li><a href="/hizmetler/">Hizmetler</a></li>
-          <li><a href="/projeler/">Projeler</a></li>
-          <li><a href="/bolgeler/">Bölgeler</a></li>
-          <li><a href="/surec/">Süreç</a></li>
-          <li><a href="/hakkimizda/">Stüdyo</a></li>
+          <li><a href="/hizmetler/" aria-label="Hizmetler sayfası">Hizmetler</a></li>
+          <li><a href="/projeler/" aria-label="Projeler sayfası">Projeler</a></li>
+          <li><a href="/bolgeler/" aria-label="Bölgeler sayfası">Bölgeler</a></li>
+          <li><a href="/surec/" aria-label="Süreç sayfası">Süreç</a></li>
+          <li><a href="/hakkimizda/" aria-label="Stüdyo sayfası">Stüdyo</a></li>
           <li><a href="/iletisim/">İletişim</a></li>
         </ul>
       </div>

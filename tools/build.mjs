@@ -1424,7 +1424,7 @@ ${optionCards("timeline", timelines)}
         </div>
 
         <div class="form__actions">
-          <button class="text-link" type="button" data-back hidden><span>← Geri</span></button>
+          <button class="text-link" type="button" data-back hidden><span><span aria-hidden="true">←</span> Geri</span></button>
           <span></span>
           <button class="btn btn--primary" type="button" data-next>Devam</button>
           <button class="btn btn--primary" type="submit" data-submit hidden>Görüşme talebini gönder</button>
