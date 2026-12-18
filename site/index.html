@@ -471,9 +471,6 @@ img, svg { max-width: 100%; }
   .kat { transition: none; }
   /* Gök cismi 0,9 sn'de ekranın yarısını kat ediyordu. */
   .gok-cismi { transition: none; }
-  /* Kart üzerine gelindiğinde 3px'lik yukarı kayma. */
-  .kapi { transition: border-color .2s, box-shadow .2s, background .2s; }
-  .kapi:hover { transform: none; }
 }
 
 /* --- sahnenin üstündeki içerik --- */
@@ -573,6 +570,18 @@ html:not(.js) .denetim { display: none; }
 .kapi p { font-size: .9375rem; color: var(--soluk); line-height: 1.5; }
 .kapi__ok { margin-top: auto; padding-top: .6rem; color: var(--yesil); font-weight: 700; font-size: .875rem; }
 
+/* SIRA SORUNU, ÖZGÜLLÜK DEĞİL: bu iki kural yukarıdaki azaltılmış-hareket
+   bloğunun içindeyken ÖLÜYDÜ. Medya sorgusu özgüllük kazandırmaz; .kapi
+   (0-1-0) ve .kapi:hover (0-2-0) yukarıdaki temel kurallarla birebir eşit
+   özgüllükte kaldığı için SONRA gelen kazanıyordu ve kart, hareket azaltma
+   isteğine rağmen 3,000 px kayıyordu. Seçiciler aynen korundu, blok yalnız
+   kuralların ARKASINA alındı. Kenarlık/gölge/zemin geçişi bilerek duruyor:
+   kart bir bağlantı, hover geri bildirimi görünür kalmalı. */
+@media (prefers-reduced-motion: reduce) {
+  .kapi { transition: border-color .2s, box-shadow .2s, background .2s; }
+  .kapi:hover { transform: none; }
+}
+
 /* =======================================================================
    6. PANELLER
    JS KAPALIYKEN: sıradan bölümler olarak alt alta akar, #iletisim gibi
@@ -628,6 +637,14 @@ html:not(.js) .denetim { display: none; }
    (1024-1366px arası her genişlikte üretildi). Kapanış süresince başlık ve
    kapanan panel tıklamayı almaz. */
 .kapaniyor .ust,
+/* #icerik de eklendi: koruma yalnız başlığı kapsıyor, kapı kartlarını
+   kapsamıyordu. Panel açıkken perdenin ALTINDA kalan bir kapı kartına denk
+   gelen noktaya iki kez tıklanınca panel kapanıp HEMEN yenisi açılıyordu
+   (ölçüldü: 861px ve üstü her genişlikte, iki tık arası 0-450 ms'nin
+   tamamında). Perdenin gerçekten boş alanında kusur yok. .hizli, #cerez ve
+   #ortu <body>'nin doğrudan çocuğu olduğu için bu satırdan etkilenmez;
+   hızlı iletişim çubuğu ve KVKK kutusu kapanış süresince de tıklanabilir. */
+.kapaniyor #icerik,
 .kapaniyor .panel { pointer-events: none; }
 
 /* ÖZGÜLLÜK: medya sorgusu özgüllük KAZANDIRMAZ. .js .panel[data-acik="true"]
@@ -819,6 +836,32 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
     overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
   }
   .sahne { min-height: 92vh; min-height: 92svh; }
+  /* Okunurluk perdesi dar görünüm için yeniden ayarlandı. Temel duraklar
+     1440 px'e göre kurulmuştu: orada H1 sahnenin altından %30-%47
+     yüksekliğinde duruyor ve arkasında ~.36-.47 örtü buluyor. Bu bloğun
+     kendisi dar ekranda metni yukarı itiyor (.sahne 92svh'ye iniyor, h1
+     iki satıra sarıyor, düğmeler alt alta diziliyor): H1 alttan %57-%81'e
+     çıkıyor, orada temel gradyan yalnız ~.13-.27 veriyor. Gündüz temasında
+     ölçülen: beyaz H1 1,82:1, yeşil <em> 1,00:1 — iri metin eşiği 3:1.
+     Ham arkaplan rgb(211,232,226) üzerinde 3:1 için gereken alfa beyazda
+     .389, yeşilde .629 çıktı. YATAY katman aynen korundu: rozetin,
+     girişin, perde düğmelerinin ve ipucunun 4,5:1 oranlarını o taşıyor.
+     Yalnız background eziliyor; pointer-events:none ve inset duruyor,
+     yoksa panorama sürüklenemez. >=861px hiç değişmiyor. */
+  .manzara::after {
+    background:
+      linear-gradient(to top,
+        rgb(12 26 18 / .90)   0%,
+        rgb(12 26 18 / .78)  40%,
+        rgb(12 26 18 / .70)  62%,
+        rgb(12 26 18 / .44)  78%,
+        rgb(12 26 18 / .12)  90%,
+        rgb(12 26 18 / 0)   100%),
+      linear-gradient(to right,
+        rgb(12 26 18 / .62)   0%,
+        rgb(12 26 18 / .14)  54%,
+        rgb(12 26 18 / 0)    72%);
+  }
   .kat--amanos { height: 44%; bottom: 40%; }
   .kat--tepeler { height: 40%; bottom: 20%; }
   .kat--serit { height: 66%; }
@@ -1605,7 +1648,21 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
         kapanisSaati = setTimeout(function () { belge.classList.remove("kapaniyor"); },
                                   azHareket.matches ? 0 : 460);
       }
+      /* Derin bağlantıyla (/#iletisim) gelindiğinde paneliAc() hiç
+         çalışmaz, cagiran NULL kalır. Panel inert olunca odak <body>'ye
+         düşüyor, tarayıcı da sıralı gezinmenin başlangıcını panelin DOM
+         konumunda bırakıyordu: #iletisim son .panel olduğu için ilk Tab
+         doğrudan alt bilgiye atlayıp başlığı ve bütün ana içeriği
+         atlıyordu (ölçüldü 1280x800 ve 390x844'te, Escape ve kapat
+         düğmesiyle, 4/4). WCAG 2.4.3. Kaynak yoksa odak ana içeriğe
+         alınır. "onceki" koruması şart: onsuz bu dal AÇILIŞTAKİ ilk
+         senkronize() çağrısında da çalışır ve hiç panel açılmamışken
+         odağı çalar. preventScroll: kaydırma oynamasın. */
       if (cagiran && document.contains(cagiran)) { try { cagiran.focus(); } catch (e) {} }
+      else if (onceki) {
+        var anaEl2 = document.getElementById("icerik");
+        if (anaEl2) { try { anaEl2.focus({ preventScroll: true }); } catch (e) {} }
+      }
       cagiran = null;
       return;
     }
@@ -1743,6 +1800,49 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
 
   PANELLER.forEach(function (p) { if (paneller[p]) kapat(paneller[p]); });
   senkronize();                    /* AÇILIŞTA location.hash OKUNUR */
+
+  /* Derin bağlantıyla girişte tarayıcı, fragment'in gösterdiği ÖĞENİN
+     kendisine kendi odağını verir ve bizim verdiğimizi EZER. Ölçüldü
+     (Chromium 1280x800, /#iletisim): 49,1 ms'de bizim focus() çağrımız
+     [data-kapat]'a gidiyor, 60,2 ms'de araya hiçbir çağrımız girmeden
+     focusin SECTION#iletisim'e düşüyor. Çerez kutusu açıkken aynı ezme
+     #cerez-kabul'ü de düşürüyordu; kutuya klavyeyle ulaşmak 19 Tab
+     sürüyor, yani KVKK kararı erişilemez hâle geliyordu.
+     senkronize()'deki setTimeout(0) ağı bunu yakalayamaz: koruması
+     "!el.contains(document.activeElement)" ve tarayıcı el'in KENDİSİNİ
+     odakladığı için el.contains(el) doğru çıkıyor, ikinci focus() hiç
+     çalışmıyor. Tarayıcının bu adımı load olayının bazen öncesinde
+     bazen sonrasında koşuyor (47,4/53,4 ve 72,1/56,5), bu yüzden
+     gecikmeye güvenilemez. TEK SEFERLİK bir yakalama dinleyicisi ilk
+     yabancı odağı alıp doğru sahibine veriyor; ilk pointerdown ya da
+     keydown'da kendini kaldırır, yani ziyaretçi panele kendi tıklarsa
+     odağı ondan ÇALMAZ, ayrıca 2 sn sonra her hâlükârda bırakır. */
+  if (acikAd) {
+    var acilisPanel = paneller[acikAd];
+    var acilisAcik = true;
+    var acilisBirak = function () {
+      if (!acilisAcik) return;
+      acilisAcik = false;
+      document.removeEventListener("focusin", acilisDuzelt, true);
+      document.removeEventListener("pointerdown", acilisBirak, true);
+      document.removeEventListener("keydown", acilisBirak, true);
+    };
+    var acilisDuzelt = function (ev) {
+      if (!acilisAcik || ev.target !== acilisPanel) return;
+      acilisBirak();
+      /* Çerez kutusu açıksa odak ONUN: KVKK kararı panelden önce gelir. */
+      if (kutu && !kutu.hidden && kabulD) {
+        try { kabulD.focus({ preventScroll: true }); } catch (e2) {}
+        return;
+      }
+      var kd = acilisPanel.querySelector("[data-kapat]");
+      if (kd) { try { kd.focus({ preventScroll: true }); } catch (e2) {} }
+    };
+    document.addEventListener("focusin", acilisDuzelt, true);
+    document.addEventListener("pointerdown", acilisBirak, true);
+    document.addEventListener("keydown", acilisBirak, true);
+    setTimeout(acilisBirak, 2000);
+  }
 
   /* ===================================================================
      2. SAHNE — yatay sürükleme
@@ -1915,7 +2015,20 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
     function isaretTemizle() {
       ALANLAR.forEach(function (ad) {
         var el = form.elements[ad];
-        if (el && el.removeAttribute) el.removeAttribute("aria-invalid");
+        if (!el || !el.removeAttribute) return;
+        el.removeAttribute("aria-invalid");
+        /* aria-describedby'ye eklenen "form-durum" da SÖKÜLMELİ. Yalnız
+           aria-invalid temizleniyordu; "form-durum" alanın üstünde kalıcı
+           kalıyordu ve geçerli alanlar BAŞKA bir alanın hatasını, başarılı
+           gönderimden sonra da "Talebiniz alındı"yı kendi açıklaması diye
+           okutuyordu (ölçüldü: #name geçerliyken description="Telefon ya da
+           e-postadan en az birini yazın."). Alanın KENDİ ipucu (telefon ve
+           e-postadaki iletisim-ipucu) korunur. */
+        var m = el.getAttribute("aria-describedby");
+        if (!m) return;
+        var kalan = m.split(/\s+/).filter(function (t) { return t && t !== "form-durum"; }).join(" ");
+        if (kalan) el.setAttribute("aria-describedby", kalan);
+        else el.removeAttribute("aria-describedby");
       });
     }
     /* Hata mesajını alanın kendisine de bağla: ekran okuyucu odak alana
@@ -1928,9 +2041,12 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
         el.setAttribute("aria-invalid", "true");
         var m = el.getAttribute("aria-describedby") || "";
         if (m.indexOf("form-durum") === -1) el.setAttribute("aria-describedby", (m + " form-durum").replace(/^ /, ""));
-        try { el.focus(); } catch (e) {}
       }
+      /* SIRA ÖNEMLİ: mesaj ÖNCE yazılır, odak SONRA verilir. Tersi
+         olduğunda ekran okuyucu alanı "geçersiz" diye duyuruyor ama
+         açıklaması ya boş ya da BİR ÖNCEKİ hatanın metni oluyordu. */
       goster("hata", mesaj);
+      if (el) { try { el.focus(); } catch (e) {} }
     }
 
     form.addEventListener("submit", function (e) {
