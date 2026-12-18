@@ -154,6 +154,11 @@ function gtmYukle() {
   --en: 1320px; --bosluk: 1.75rem;
   --y-buyuk: 28px; --y-orta: 18px; --y-kucuk: 12px;
   --basliks: 4.75rem;              /* yüzen başlık çubuğunun yüksekliği */
+  /* Sabit katmanların (çerez kutusu, mobil hızlı erişim çubuğu) ÖLÇÜLEN
+     kalınlığı. JS yazar; JS yoksa ya da katman gizliyken 0 kalır ve
+     bağlı bütün hesaplar kendiliğinden eski hâline döner. */
+  --ortu-ust: 0px;
+  --ortu-alt: 0px;
   --yay: cubic-bezier(.22, 1, .36, 1);
 
   /* Sahne teması — [data-tema] bunları değiştirir. */
@@ -203,8 +208,22 @@ function gtmYukle() {
    2) Atlama bağlantısının (#icerik) yumuşak kayması erişilebilirlik
       açısından istenmez: klavye kullanıcısı anında varmak ister. */
 
+/* Odaklanan öğe sabit katmanın altında kalmasın (WCAG 2.2 · 2.4.11).
+   Tarayıcı odaklanan öğeyi görünür alana kaydırırken scroll-padding'i
+   hesaba katar; ölçtüğümüz kalınlığı buraya bağlayınca Tab ile gezinen
+   ziyaretçi odağı asla çerez kutusunun veya alttaki telefon/WhatsApp
+   çubuğunun arkasında bırakmaz. Dolgu (padding) yerine scroll-padding:
+   katman gizliyken sayfa düzeni hiç değişmez. */
+html { scroll-padding: calc(var(--ortu-ust) + 1rem) 0 calc(var(--ortu-alt) + 1rem); }
+
 body {
   margin: 0;
+  /* Belgenin SONUNDAKİ içerik, alttaki sabit katmanın altından
+     kurtulacak yer bulamıyordu: 1280x800'de altbilgideki "Süreç",
+     "Stüdyo" ve "İletişim" bağlantıları odaklandıklarında çerez
+     kutusunun arkasında tamamen görünmez kalıyordu. scroll-padding
+     ancak kaydırılacak mesafe varsa işe yarar; mesafeyi bu dolgu açar. */
+  padding-bottom: var(--ortu-alt);
   font-family: var(--govde);
   font-size: 1.0625rem;
   line-height: 1.62;
@@ -254,8 +273,13 @@ img, svg { max-width: 100%; }
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
   overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+/* position: absolute DEĞİL fixed. absolute iken "top: 1rem" BELGENİN
+   tepesinden 1rem demekti: sayfa aşağı kaydırılmışken odak atlama
+   bağlantısına döndüğünde (başlıktan Shift+Tab, ya da odak sarması)
+   bağlantı görünür alanın yukarısında kalıyor, klavye kullanıcısı
+   odağın nerede olduğunu göremiyordu. fixed ile her zaman görünür. */
 .atla {
-  position: absolute; left: 1rem; top: -4rem; z-index: 120;
+  position: fixed; left: 1rem; top: -4rem; z-index: 120;
   background: var(--orman-950); color: #fff; padding: .7rem 1.1rem;
   border-radius: var(--y-kucuk); text-decoration: none; font-weight: 600;
   transition: top .18s;
@@ -606,15 +630,34 @@ html:not(.js) .denetim { display: none; }
      açılır ama odak içine girmez. Sıfır süre + kapanışta gecikme: açılışta
      anında görünür olur, kapanışta kayma bitene kadar görünür kalır. */
   transition: transform .42s var(--yay), visibility 0s .42s;
+  /* Panel kendi kaydırma kabı; sayfanınkini miras ALMAZ. Üstte yapışık
+     kapat düğmesi (1rem + 2,9rem) ve varsa çerez kutusu, altta hızlı
+     erişim çubuğu kadar boşluk bırakılır. */
+  scroll-padding: calc(max(3.9rem, var(--ortu-ust)) + .75rem) 0 calc(var(--ortu-alt) + 1rem);
 }
 .js .panel[data-acik="true"] {
   transform: none; visibility: visible;
   transition: transform .42s var(--yay), visibility 0s 0s;
 }
-.js .panel__govde { padding: calc(var(--basliks) + .5rem) clamp(1.3rem, 4vw, 3rem) clamp(4.5rem, 9vw, 5rem); }
+/* scroll-padding tek başına yetmez: kaydırma kabının UCUNDAKİ içerik
+   kaydırılacak yer bulamaz. Panelin ilk alanları üstteki çerez kutusunun,
+   son alanları alttaki çubuğun altından çıkamıyordu (320x256'da 28 öğe
+   tamamen örtülü ölçüldü). Katman kalınlığı kadar gerçek dolgu bırakılır;
+   katman kapanınca --ortu-* 0 olur ve dolgu eski değerine döner. */
+.js .panel__govde {
+  padding: max(calc(var(--basliks) + .5rem), calc(var(--ortu-ust) + .75rem))
+           clamp(1.3rem, 4vw, 3rem)
+           calc(clamp(4.5rem, 9vw, 5rem) + var(--ortu-alt));
+}
 .js .panel__kapat {
   display: inline-flex; align-items: center; justify-content: center;
-  position: sticky; top: 1rem; float: right; margin: 1rem 1rem -3rem 0; z-index: 2;
+  /* ≤1024px'te çerez kutusu başlığın hemen altına oturuyor ve tam bu
+     koordinatta duran kapat düğmesini örtüyordu: 600px'te %74, 414px'te
+     %100, 360px'te %91 (ölçüldü). Panelin tek çıkışı görünmez oluyordu.
+     Kutu varken düğme onun altına iner; kutu kapanınca --ortu-ust 0
+     olur ve düğme kendiliğinden eski yerine döner. */
+  position: sticky; top: max(1rem, calc(var(--ortu-ust) + .75rem));
+  float: right; margin: 1rem 1rem -3rem 0; z-index: 2;
   width: 2.9rem; height: 2.9rem; border-radius: 50%;
   background: var(--orman-950); color: #fff; border: 0; cursor: pointer;
 }
@@ -783,8 +826,8 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
   }
   .hizli a + a { background: #1f7a43; }
   .hizli svg { width: 17px; height: 17px; }
-  body { padding-bottom: 3.4rem; }
-  .js .panel__govde { padding-bottom: 6rem; }
+  body { padding-bottom: max(3.4rem, var(--ortu-alt)); }
+  .js .panel__govde { padding-bottom: max(6rem, calc(var(--ortu-alt) + 1.5rem)); }
 }
 
 .cerez {
@@ -795,9 +838,29 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
   padding: 1.15rem 1.3rem; font-size: .875rem; line-height: 1.5;
   box-shadow: 0 18px 50px rgb(10 22 15 / .4);
   display: grid; gap: .9rem;
+  /* %400 yakınlaştırmada (320x256 CSS pikseli) kutu görünür alanın
+     altından taşıyordu: "Kabul et" 253-296, "Yalnızca gerekli olanlar"
+     305-347 px'e düşüyor, ikisi de ekranda yoktu ve kutu kaydırılamıyordu
+     — KVKK kararı o yakınlaştırmada verilemiyordu (WCAG 1.4.10).
+     Kutu artık görünür alana sığar ve içinde kaydırılır; odaklanan düğme
+     tarayıcı tarafından kendiliğinden görünür alana getirilir. */
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto; overscroll-behavior: contain;
 }
 .cerez a { color: var(--yesil-acik); }
-.cerez__dugmeler { display: flex; gap: .6rem; flex-wrap: wrap; }
+/* Kutu kendi içinde kaydığında (dar/alçak ekran, büyük yazı tipi)
+   düğmeler metnin altında kalıyordu: 320x256'da "Kabul et" 228. piksele,
+   "Yalnızca gerekli olanlar" 273. piksele düşüyor, kutu 166'da bitiyordu.
+   Odak düğmeye taşınsa da preventScroll yüzünden kutu ona kaymıyordu.
+   Düğmeleri kutunun dibine yapıştırmak ikisini birden çözer: metin
+   kaydırılabilir kalır, karar her an görünür. Taşma yokken bu kural
+   görünür hiçbir şeyi değiştirmez. */
+.cerez__dugmeler {
+  display: flex; gap: .6rem; flex-wrap: wrap;
+  position: sticky; bottom: 0; z-index: 1;
+  background: var(--orman-950);
+  padding-block: .5rem; margin-block: -.5rem;
+}
 .cerez button {
   font: inherit; font-size: .875rem; font-weight: 700; cursor: pointer;
   padding: .6rem 1.15rem; border-radius: 999px; border: 1px solid transparent;
@@ -814,7 +877,55 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
   .cerez {
     top: calc(var(--basliks) + .75rem); bottom: auto;
     inset: calc(var(--basliks) + .75rem) 1rem auto;
+    max-height: calc(100dvh - var(--basliks) - 1.5rem);
   }
+  /* Panel AÇIKKEN kutu alta iner. Üste yapışık kutu panelin ilk
+     alanlarını kalıcı olarak örtüyordu: bir kaydırma kabı 0'ın üstüne
+     çıkamaz, yani panelin başındaki içerik kutunun altından ASLA
+     kurtulamıyordu. Altta ise panel kendi içinde yukarı kayıp odağı
+     kutunun üstüne çıkarabiliyor. Sahne denetimlerini koruyan üst konum,
+     panel kapalıyken (denetimlerin erişilebilir olduğu tek durumda)
+     yürürlükte kalır. */
+  .panel-acik .cerez {
+    top: auto; bottom: 1rem;
+    inset: auto 1rem 1rem;
+    max-height: calc(100dvh - 2rem);
+  }
+}
+@media (max-width: 860px) {
+  .panel-acik .cerez { bottom: 4.2rem; inset: auto 1rem 4.2rem; }
+}
+/* Alçak ekranda (yatay telefon, %400 yakınlaştırma) kutu önce kendi
+   yağından verir; sonra da ekranın yarısından fazlasını kaplamaz ki
+   arkasında odak için kullanılabilir bir şerit kalsın. */
+@media (max-height: 420px) {
+  /* 42dvh ve "kutu açıkken alt çubuğu gizle" denendi: kutuya metin için
+     daha çok yer açıyor ama panelsiz ana sayfada üstteki kutu 186px'e
+     çıkıp 50 öğeyi tamamen örtüyordu (ölçüldü). 34dvh, iki tarafı da
+     geçiren tek değer; kutunun metni kendi içinde kaydırılır. */
+  .cerez { padding: .8rem .9rem; gap: .55rem; font-size: .8125rem; max-height: 34dvh; }
+  .cerez button { padding: .45rem .55rem; font-size: .75rem; }
+  /* 320 pikselde iki düğme alt alta sarıyor ve yapışık blok kutudan
+     8px taşıyordu ("Yalnızca gerekli olanlar" %67 görünür). İki sütunlu
+     ızgara ikisini tek satıra alır; dokunma hedefi 24px'in altına
+     inmeden kutuya metin için yer kalır. */
+  .cerez__dugmeler { display: grid; grid-template-columns: 1fr 1fr; align-items: stretch; }
+  /* ÖZGÜLLÜK: .panel-acik .cerez (0,2,0) yukarıdaki .cerez'i (0,1,0)
+     eziyordu; kutu 34dvh yerine 224px çıkıp görünür alanın üstünden
+     taşıyordu. Aynı özgüllükle tekrar yazılır. */
+  .panel-acik .cerez,
+  .cerez { max-height: 34dvh; }
+  /* 256 piksellik bir ekranda 2,9rem'lik yapışık kapat düğmesi ve onun
+     için ayrılan boşluk ekranın %29'unu yiyordu; çerez kutusu ve alttaki
+     çubukla birlikte odağa yer kalmıyordu. Alçak ekranda düğme ve payı
+     küçülür. */
+  .js .panel__kapat {
+    top: max(.4rem, calc(var(--ortu-ust) + .4rem));
+    width: 2.2rem; height: 2.2rem; margin: .4rem .5rem -2.6rem 0;
+  }
+  .js .panel__kapat svg { width: 15px; height: 15px; }
+  .js .panel { scroll-padding-top: calc(max(2.6rem, var(--ortu-ust)) + .4rem); }
+  .js .panel__govde { padding-top: max(calc(var(--basliks) + .25rem), calc(var(--ortu-ust) + .5rem)); }
 }
 
 /* =======================================================================
@@ -1128,10 +1239,16 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
       </div>
     </div>
 
+    <!-- Düğmelerin aria-label'ı GÖRÜNEN metinle başlar. Önceden ad
+         "Panoramayı fidanlığa getir" idi; görünen "1 · Fidanlık" bu adın
+         içinde geçmiyordu ("Fidanlık" ≠ "fidanlığa"), sesle komut veren
+         ziyaretçi düğmeyi okuduğu gibi söyleyince eşleşme olmuyordu.
+         WCAG 2.5.3 görünen etiketin erişilebilir adın içinde, tercihen
+         başında geçmesini ister. -->
     <div class="en denetim" role="group" aria-label="Panorama konumu">
-      <button type="button" class="perde" data-perde="0" aria-current="true" aria-label="Panoramayı fidanlığa getir">1 · Fidanlık</button>
-      <button type="button" class="perde" data-perde="0.5" aria-label="Panoramayı teraslama şantiyesine getir">2 · Teraslama</button>
-      <button type="button" class="perde" data-perde="1" aria-label="Panoramayı olgun bahçeye getir">3 · Olgun bahçe</button>
+      <button type="button" class="perde" data-perde="0" aria-current="true" aria-label="1 · Fidanlık — panoramayı fidanlık bölümüne getirir">1 · Fidanlık</button>
+      <button type="button" class="perde" data-perde="0.5" aria-label="2 · Teraslama — panoramayı teraslama şantiyesine getirir">2 · Teraslama</button>
+      <button type="button" class="perde" data-perde="1" aria-label="3 · Olgun bahçe — panoramayı olgun bahçe bölümüne getirir">3 · Olgun bahçe</button>
       <span class="surukle-ipucu" aria-hidden="true">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M5 12l4-4M5 12l4 4M19 12l-4-4M19 12l-4 4"/></svg>
         Araziyi sürükleyin
@@ -1536,6 +1653,23 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
   });
 
   var ortu = document.getElementById("ortu");
+  /* Panel açılınca <title> değişmiyordu. Ekran okuyucu yeni bir görünüme
+     geçildiğini sayfa başlığından duyurur; panoramada kalan "Güven Peyzaj
+     — Hatay Fidanlık ve Peyzaj Mimarlığı" başlığı, görsel olarak tam
+     ekran açılan panelden hiç haber vermiyordu. Aynı başlık geçmiş
+     listesinde ve sekme adında da görünür, /#iletisim geri tuşuyla
+     dolaşıldığında kayıtlar ayırt edilemiyordu. WCAG 2.4.2.
+     Panel adları, panelin KENDİ h2'sinden okunur; ayrı bir metin listesi
+     tutulsaydı başlık değiştiğinde sessizce eskiyebilirdi. */
+  var ANA_BASLIK = document.title;
+  var panelBasliklari = {};
+  function panelBasligi(ad) {
+    if (panelBasliklari[ad] !== undefined) return panelBasliklari[ad];
+    var b = document.getElementById(ad + "-baslik");
+    var t = b ? (b.textContent || "").replace(/\s+/g, " ").trim() : "";
+    panelBasliklari[ad] = t;
+    return t;
+  }
   var acikAd = null;
   var cagiran = null;           // paneli açan öğe; kapanınca odak buraya döner
   var kapaniyor = false;        // history.back() uçuşta; ikinci çağrıyı yut
@@ -1635,6 +1769,9 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
     document.querySelectorAll('.menu a[href^="#"]').forEach(function (a) {
       a.setAttribute("aria-current", a.getAttribute("href") === "#" + hedef ? "true" : "false");
     });
+
+    var yeniBaslik = hedef ? (panelBasligi(hedef) + " — Güven Peyzaj") : ANA_BASLIK;
+    if (document.title !== yeniBaslik) document.title = yeniBaslik;
 
     if (!hedef) {
       arkaplanSerbest();
@@ -1861,6 +1998,23 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
     manzara.setAttribute("aria-label",
       "Hatay'da bir arazinin panoraması. Soldan sağa: fidanlık, teraslama şantiyesi, olgun bahçe. " +
       "Aşağıdaki üç düğmeyle panoramayı istediğiniz bölüme getirebilirsiniz.");
+    /* Sahne görünür alandan uzun olduğu için tarayıcı onu "zaten kısmen
+       görünür" sayıp odakta hiç kaydırmıyor. 320x256'da (yüksek
+       yakınlaştırma) aşağıdan Shift+Tab ile dönüldüğünde sahnenin
+       görünür tek şeridi alttaki telefon/WhatsApp çubuğunun arkasında
+       kalıyor ve odak tamamen gizleniyordu (WCAG 2.2 · 2.4.11).
+       Görünür payı ciddi biçimde küçükse kaydırmayı biz yapıyoruz. */
+    manzara.addEventListener("focus", function () {
+      var vy = window.innerHeight || 0;
+      var alt = parseFloat(getComputedStyle(document.documentElement)
+                  .getPropertyValue("--ortu-alt")) || 0;
+      var r = manzara.getBoundingClientRect();
+      var gorunur = Math.min(r.bottom, vy - alt) - Math.max(r.top, 0);
+      if (gorunur < Math.min(r.height, vy * .4)) {
+        try { manzara.scrollIntoView({ block: "start" }); } catch (e) { manzara.scrollIntoView(true); }
+      }
+    });
+
     var katlar = manzara.querySelectorAll(".kat");
     var perdeler = document.querySelectorAll(".perde");
     var k = 0, hedefK = 0, kare = null, suruk = null;
@@ -2219,6 +2373,60 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
   if (kayit) izniUygula(kayit.karar);
   else kutuyuAc(null);
   }
+})();
+
+/* =======================================================================
+   SABİT KATMAN KALINLIĞI — WCAG 2.2 · 2.4.11 (odak örtülmesin)
+   Çerez kutusu ve mobil hızlı erişim çubuğu, panelin ve sayfanın ÜSTÜNDE
+   duran sabit katmanlar. Kalınlıkları ekrana ve metin boyuna göre
+   değiştiği için CSS'e sabit sayı yazılamaz; ölçülüp --ortu-ust /
+   --ortu-alt'a yazılır, scroll-padding ve yapışık kapat düğmesi bunlara
+   bakar. Katman yoksa ikisi de 0 kalır: JS kapalıyken düzen değişmez.
+   ===================================================================== */
+(function () {
+  var kok = document.documentElement;
+  var hedefler = [document.getElementById("cerez"), document.querySelector(".hizli")].filter(Boolean);
+  if (!hedefler.length) return;
+  var sonU = -1, sonA = -1, bekleyen = null;
+
+  function olc() {
+    bekleyen = null;
+    var vy = window.innerHeight || 0, ust = 0, alt = 0;
+    hedefler.forEach(function (el) {
+      if (el.hidden) return;
+      var b = window.getComputedStyle(el);
+      if (b.display === "none" || b.visibility === "hidden" || b.position !== "fixed") return;
+      var r = el.getBoundingClientRect();
+      if (!r.height || !r.width) return;
+      /* Katman hangi kenara DAHA YAKINSA o kenarın bandı sayılır; böylece
+         korunan şerit her zaman ikisinin küçüğü olur. Hesaplanan top /
+         bottom'a bakmak işe yaramıyor: Chromium konumlanmış öğede
+         "auto" yerine kullanılan pikseli döndürüyor, ikisi de sayı
+         çıkıyor. Katmanın kendisi makul yükseklikte tutulduğu sürece
+         (bkz. .cerez max-height) bu ölçüt doğru bandı verir. */
+      if (r.top <= (vy - r.bottom)) { if (r.bottom > ust) ust = r.bottom; }
+      else { if (vy - r.top > alt) alt = vy - r.top; }
+    });
+    ust = Math.max(0, Math.round(ust)); alt = Math.max(0, Math.round(alt));
+    if (ust !== sonU) { kok.style.setProperty("--ortu-ust", ust + "px"); sonU = ust; }
+    if (alt !== sonA) { kok.style.setProperty("--ortu-alt", alt + "px"); sonA = alt; }
+  }
+  function sirala() { if (bekleyen === null) bekleyen = requestAnimationFrame(olc); }
+
+  /* Üç tetikleyici: boyut değişimi, görünürlük değişimi (hidden), ekran
+     döndürme/yeniden boyutlandırma. Kutu "hidden" olunca ResizeObserver
+     0x0 bildirmez, bu yüzden MutationObserver şart. */
+  if (window.ResizeObserver) {
+    var ro = new ResizeObserver(sirala);
+    hedefler.forEach(function (el) { ro.observe(el); });
+  }
+  if (window.MutationObserver) {
+    var mo = new MutationObserver(sirala);
+    hedefler.forEach(function (el) { mo.observe(el, { attributes: true, attributeFilter: ["hidden", "style", "class"] }); });
+  }
+  window.addEventListener("resize", sirala, { passive: true });
+  window.addEventListener("orientationchange", sirala, { passive: true });
+  olc();
 })();
 </script>
 
