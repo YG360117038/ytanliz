@@ -59,7 +59,7 @@
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 
 <!-- Kritik yazı tipleri: ilk ekranda başlık ve gövde bunlarla çizilir. -->
-<link rel="preload" href="/assets/fonts/jakarta-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/assets/fonts/jakarta-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/assets/fonts/fraunces-700-latin.woff2" as="font" type="font/woff2" crossorigin>
   <!-- Ön yükleme listesi ölçümle belirlendi: 390 px'te ilk ekranda görünen
        metin Jakarta 400/600/700/800 ve Fraunces 700 kullanıyor. Hepsini ön
@@ -70,7 +70,7 @@
        Fraunces latin-ext ön yüklenmez: H1 "Hatay'ın peyzajını kuruyoruz"
        yalnız latin aralığındadır (ı = U+0131 latin altkümesinde), ext
        dosyası ilk ekranda hiç kullanılmaz. -->
-  <link rel="preload" href="/assets/fonts/jakarta-400-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/jakarta-latin-ext.woff2" as="font" type="font/woff2" crossorigin>
 
 <script>
 /* JS açık mı? Panel ve sahne davranışı buna bakar. Sınıf <style>'dan ÖNCE
@@ -363,6 +363,12 @@ img, svg { max-width: 100%; }
     linear-gradient(to top, rgb(12 26 18 / .88) 0%, rgb(12 26 18 / .64) 30%, rgb(12 26 18 / .32) 56%, rgb(12 26 18 / 0) 80%),
     linear-gradient(to right, rgb(12 26 18 / .62) 0%, rgb(12 26 18 / .14) 54%, rgb(12 26 18 / 0) 72%);
 }
+
+/* <picture> araya girince fazladan satır kutusu doğurmasın; .kat zaten
+   mutlak konumlu, kapsayıcı bloğu .manzara olmaya devam eder. Eski
+   tarayıcıda display:contents yoksa <picture> satır içi kalır — çocuğu
+   mutlak konumlu olduğu için yine sorun çıkmaz. */
+.manzara picture { display: contents; }
 
 .kat {
   position: absolute; left: 0; bottom: 0;
@@ -859,57 +865,39 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
    üçüncü bir tarafa gönderir ve KVKK açısından gereksiz bir risktir.
    Dosyalar /assets/fonts/ altında durur ve bu sayfayla birlikte yüklenir.
    Türkçe hem latin (ı) hem latin-ext (ğ ş İ) aralığını kullanır; ikisi de
-   bildirildi. Bu sayfada 500/800 ağırlık ve italik geçmediği için onlar
-   bildirilmedi — iç sayfalar onları assets/fonts.css'ten almaya devam eder.
+   bildirildi.
+
+   Jakarta DEĞİŞKEN bir fonttur (wght 200-800) ve ağırlık başına ayrı
+   dosyalar BAYT BAYT AYNIYDI: sayfa aynı 23,8 KB'ı 400, 600 ve 700 adıyla
+   üç kez indiriyordu. Tek dosya + "font-weight: 200 800" bildirimi üçünü
+   birden karşılar; tarayıcı ağırlığı eksen üzerinde kendisi üretir.
+   Ölçüldü: 13 iç sayfada çizim sıfır piksel farkla aynı. Yan etkisi
+   logonun artık GERÇEKTEN 800 çizilmesi — önce 800 bildirilmediği için
+   700'e düşüyordu. Başlık taşması 10 genişlikte yeniden ölçüldü.
+
+   İtalik ayrı dosyadır (değişken değil), assets/fonts.css'te durur.
    ====================================================================== */
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 800;
   font-display: swap;
-  src: url(/assets/fonts/jakarta-400-latin-ext.woff2) format('woff2');
+  src: url(/assets/fonts/jakarta-latin-ext.woff2) format('woff2');
   unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
 }
 @font-face {
   font-family: 'Plus Jakarta Sans';
   font-style: normal;
-  font-weight: 400;
+  font-weight: 200 800;
   font-display: swap;
-  src: url(/assets/fonts/jakarta-400-latin.woff2) format('woff2');
+  src: url(/assets/fonts/jakarta-latin.woff2) format('woff2');
   unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(/assets/fonts/jakarta-600-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-  src: url(/assets/fonts/jakarta-600-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(/assets/fonts/jakarta-700-latin-ext.woff2) format('woff2');
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-@font-face {
-  font-family: 'Plus Jakarta Sans';
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-  src: url(/assets/fonts/jakarta-700-latin.woff2) format('woff2');
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
+
+
+
+
+
 @font-face {
   font-family: 'Fraunces';
   font-style: normal;
@@ -1007,15 +995,41 @@ details p { margin-top: .7rem; font-size: .9375rem; color: var(--murekkep-yumusa
          JS kapalıyken bu öğe sıradan bir resimdir, gezilemez. -->
     <div class="manzara" id="manzara">
       <!-- Katman genişlikleri paralaksı belirler: dar katman az, geniş çok kayar.
-           Görseller tools/sahne.mjs ile üretilir. -->
-      <img draggable="false" class="kat kat--amanos"  src="/assets/images/sahne-amanos.webp"  width="2400" height="620" alt="" aria-hidden="true" decoding="async" fetchpriority="low">
-      <img draggable="false" class="kat kat--tepeler" src="/assets/images/sahne-tepeler.webp" width="3000" height="640" alt="" aria-hidden="true" decoding="async">
-      <img draggable="false" class="kat kat--serit"   src="/assets/images/sahne-serit.webp"   width="4200" height="760" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
+           Görseller tools/sahne.mjs ile üretilir.
+
+           <picture> + media, srcset/sizes yerine BİLEREK seçildi: katmanlar
+           width:auto; height:% ile boyutlandığı için ekranda kapladıkları
+           genişlik görünüm alanına değil SAHNENİN YÜKSEKLİĞİNE bağlı — 390 px
+           telefonda şerit katmanı 2832 px yer kaplıyor, yani görünüm alanının
+           7,3 katı. sizes'a doğru değeri yazmak her cihaza geniş dosyayı
+           indirtirdi; küçük bir değer yazmak ise tarayıcıya yanlış bilgi
+           vermek olurdu. media sorgusu sahnenin KENDİ kesme noktasını
+           (860px, bkz. @media aşağıda) birebir yansıtır: davranış
+           deterministik, DPR'ye bakmaz.
+
+           Dar dosyalar geniş olanın TAM YARISI genişlikte; oran birebir aynı
+           olduğu için --tasma (offsetWidth - clientWidth) hiç kaymaz,
+           paralaks sürükleme mesafesi değişmez. -->
+      <picture>
+        <source media="(max-width: 860px)" srcset="/assets/images/sahne-amanos-dar.webp" width="1200" height="310">
+        <img draggable="false" class="kat kat--amanos" src="/assets/images/sahne-amanos.webp" width="2400" height="620" alt="" aria-hidden="true" decoding="async" fetchpriority="low">
+      </picture>
+      <picture>
+        <source media="(max-width: 860px)" srcset="/assets/images/sahne-tepeler-dar.webp" width="1500" height="320">
+        <img draggable="false" class="kat kat--tepeler" src="/assets/images/sahne-tepeler.webp" width="3000" height="640" alt="" aria-hidden="true" decoding="async">
+      </picture>
+      <picture>
+        <source media="(max-width: 860px)" srcset="/assets/images/sahne-serit-dar.webp" width="2100" height="380">
+        <img draggable="false" class="kat kat--serit" src="/assets/images/sahne-serit.webp" width="4200" height="760" alt="" aria-hidden="true" decoding="async" fetchpriority="high">
+      </picture>
       <!-- loading="lazy" KALDIRILDI: katman ilk ekranın içinde duruyor, bu
            yüzden lazy fiilen ertelemiyor ama tarayıcı onu LCP adayı sayıp
            boyamayı 3,1 saniyeye kadar geciktiriyordu. fetchpriority="low"
            diğer katmanları öne geçirmek için yeterli. -->
-      <img draggable="false" class="kat kat--on"      src="/assets/images/sahne-on.webp"      width="4000" height="190" alt="" aria-hidden="true" decoding="async" fetchpriority="low">
+      <picture>
+        <source media="(max-width: 860px)" srcset="/assets/images/sahne-on-dar.webp" width="2000" height="95">
+        <img draggable="false" class="kat kat--on" src="/assets/images/sahne-on.webp" width="4000" height="190" alt="" aria-hidden="true" decoding="async" fetchpriority="low">
+      </picture>
 
       <svg class="gok-cismi" viewBox="0 0 100 100" aria-hidden="true">
         <circle cx="50" cy="50" r="44" fill="var(--gunes-isik)" opacity=".28"/>
